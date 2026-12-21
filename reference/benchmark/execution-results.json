@@ -1,0 +1,1671 @@
+{
+  "summary": {
+    "generated_at": "2026-12-21T15:50:57Z",
+    "elapsed_s": 436.4,
+    "total": 82,
+    "passed": 81,
+    "failed": 1,
+    "timeout": 0,
+    "other": 0,
+    "environment": {
+      "forge": "forge Version: 1.11.0",
+      "erpc": "erpc version 0.7.0",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ]
+    },
+    "known_issues": [
+      {
+        "case_id": "O049",
+        "issue": "upstream PoC forks block 45121903 but hardcodes a cToken deal amount matching block 45121904",
+        "cause": "Compound-style interest accrual uses block.number; the pinned fork block yields a slightly lower exchange rate and ~7,998 more cTokens, so the prank transfer from address(0) underflows.",
+        "verification": "Unmodified PoC fails. With vm.roll(45121904) after the fork (pre-attack state, attack block.number), testExploit passes with gas 23,451,056 and drains the markets."
+      }
+    ]
+  },
+  "results": [
+    {
+      "case_id": "O006",
+      "name": "Harvest Finance",
+      "chain": "mainnet",
+      "path": "src/test/2020-10/HarvestFinance_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 40.0,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:44:21Z"
+    },
+    {
+      "case_id": "O010",
+      "name": "Yearn Finance",
+      "chain": "mainnet",
+      "path": "src/test/2021-02/Yearn_ydai_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 20.0,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:44:01Z"
+    },
+    {
+      "case_id": "O015",
+      "name": "Bunny",
+      "chain": "bsc",
+      "path": "src/test/2021-05/PancakeBunny_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 45.2,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:44:26Z"
+    },
+    {
+      "case_id": "O021",
+      "name": "Indexed Finance",
+      "chain": "mainnet",
+      "path": "src/test/2021-10/IndexedFinance_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 27.6,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:44:08Z"
+    },
+    {
+      "case_id": "O023",
+      "name": "CREAM Lending",
+      "chain": "mainnet",
+      "path": "src/test/2021-10/Cream_2_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 82.6,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:45:23Z"
+    },
+    {
+      "case_id": "O025",
+      "name": "Ploutoz",
+      "chain": "bsc",
+      "path": "src/test/2021-11/Ploutoz_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.6,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:44:09Z"
+    },
+    {
+      "case_id": "O026",
+      "name": "Visor Finance",
+      "chain": "mainnet",
+      "path": "src/test/2021-12/Visor_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 3.5,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:44:12Z"
+    },
+    {
+      "case_id": "O030",
+      "name": "Elephant Money",
+      "chain": "bsc",
+      "path": "src/test/2022-04/Elephant_Money_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.5,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:44:13Z"
+    },
+    {
+      "case_id": "O031",
+      "name": "DEUS Finance",
+      "chain": "fantom",
+      "path": "src/test/2022-04/deus_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 45.9,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:44:59Z"
+    },
+    {
+      "case_id": "O035",
+      "name": "Inverse Finance Frontier",
+      "chain": "mainnet",
+      "path": "src/test/2022-06/InverseFinance_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 11.9,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:44:33Z"
+    },
+    {
+      "case_id": "O037",
+      "name": "SpaceGodzilla",
+      "chain": "bsc",
+      "path": "src/test/2022-07/SpaceGodzilla_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 7.4,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:44:33Z"
+    },
+    {
+      "case_id": "O039",
+      "name": "EGD Finance",
+      "chain": "bsc",
+      "path": "src/test/2022-08/EGD_Finance_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 11.3,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:44:44Z"
+    },
+    {
+      "case_id": "O040",
+      "name": "Nereus Finance",
+      "chain": "avalanche",
+      "path": "src/test/2022-09/NXUSD_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 35.2,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:45:08Z"
+    },
+    {
+      "case_id": "O041",
+      "name": "RES Token",
+      "chain": "bsc",
+      "path": "src/test/2022-10/RES_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 7.0,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:44:51Z"
+    },
+    {
+      "case_id": "O044",
+      "name": "QuickSwap Market",
+      "chain": "polygon",
+      "path": "src/test/2022-10/Market_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 21.7,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:45:12Z"
+    },
+    {
+      "case_id": "O047",
+      "name": "APC",
+      "chain": "bsc",
+      "path": "src/test/2022-12/APC_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 6.9,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:45:06Z"
+    },
+    {
+      "case_id": "O048",
+      "name": "BBOX",
+      "chain": "bsc",
+      "path": "src/test/2022-12/BBOX_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 33.6,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:45:39Z"
+    },
+    {
+      "case_id": "O049",
+      "name": "Lodestar V0",
+      "chain": "arbitrum",
+      "path": "src/test/2022-12/Lodestar_exp.sol",
+      "status": "failed",
+      "returncode": 1,
+      "timed_out": false,
+      "duration_s": 1.1,
+      "tests_passed": 0,
+      "tests_failed": 1,
+      "reason": "[FAIL: panic: arithmetic underflow or overflow (0x11)] testExploit() (block: 45121903) (gas: 15500983) | Suite result: FAILED. 0 passed; 1 failed; 0 skipped; finished in 854.26ms (220.01ms CPU time) | Ran 1 test suite in 854.70ms (854.26ms CPU time): 0 tests passed, 1 failed, 0 skipped (1 total tests) | [FAIL: panic: arithmetic underflow or overflow (0x11)] testExploit() (block: 45121903) (gas: 15500983) | Tip: Run `forge test --rerun` to retry only the 1 failed test",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:45:10Z"
+    },
+    {
+      "case_id": "O050",
+      "name": "MU&MUG",
+      "chain": "avalanche",
+      "path": "src/test/2022-12/MUMUG_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 3.6,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:45:13Z"
+    },
+    {
+      "case_id": "O051",
+      "name": "TiFi",
+      "chain": "bsc",
+      "path": "src/test/2022-12/TIFI_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 30.8,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:45:43Z"
+    },
+    {
+      "case_id": "O052",
+      "name": "BGLD",
+      "chain": "bsc",
+      "path": "src/test/2022-12/BGLD_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 18.2,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:45:31Z"
+    },
+    {
+      "case_id": "O053",
+      "name": "ElasticSwap",
+      "chain": "avalanche",
+      "path": "src/test/2022-12/ElasticSwap_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 22.4,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:45:45Z"
+    },
+    {
+      "case_id": "O054",
+      "name": "Roe Finance",
+      "chain": "mainnet",
+      "path": "src/test/2023-01/RoeFinance_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 12.0,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:45:43Z"
+    },
+    {
+      "case_id": "O055",
+      "name": "BonqDAO",
+      "chain": "polygon",
+      "path": "src/test/2023-02/BonqDAO_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 46.8,
+      "tests_passed": 3,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:46:26Z"
+    },
+    {
+      "case_id": "O057",
+      "name": "DKP",
+      "chain": "bsc",
+      "path": "src/test/2023-03/DKP_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 8.1,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:45:51Z"
+    },
+    {
+      "case_id": "O058",
+      "name": "ParaSpace Lending V1",
+      "chain": "mainnet",
+      "path": "src/test/2023-03/Paraspace_exp_2.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 76.2,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:47:00Z"
+    },
+    {
+      "case_id": "O059",
+      "name": "Yearn Finance",
+      "chain": "mainnet",
+      "path": "src/test/2023-04/YearnFinance_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 2.9,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:45:48Z"
+    },
+    {
+      "case_id": "O060",
+      "name": "0vix",
+      "chain": "polygon",
+      "path": "src/test/2023-04/0vix_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 89.1,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:47:17Z"
+    },
+    {
+      "case_id": "O061",
+      "name": "LW Token",
+      "chain": "bsc",
+      "path": "src/test/2023-05/LW_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 4.2,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:45:56Z"
+    },
+    {
+      "case_id": "O062",
+      "name": "Jimbos Protocol",
+      "chain": "arbitrum",
+      "path": "src/test/2023-05/Jimbo_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 46.9,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:46:42Z"
+    },
+    {
+      "case_id": "O063",
+      "name": "Themis Protocol",
+      "chain": "arbitrum",
+      "path": "src/test/2023-06/Themis_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 49.4,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:47:15Z"
+    },
+    {
+      "case_id": "O064",
+      "name": "Conic Finance",
+      "chain": "mainnet",
+      "path": "src/test/2023-07/Conic_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 51.8,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:47:34Z"
+    },
+    {
+      "case_id": "O065",
+      "name": "Carson DeFi",
+      "chain": "bsc",
+      "path": "src/test/2023-07/Carson_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 46.5,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:47:46Z"
+    },
+    {
+      "case_id": "O066",
+      "name": "Neutra Finance",
+      "chain": "arbitrum",
+      "path": "src/test/2023-08/NeutraFinance_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 4.0,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:47:19Z"
+    },
+    {
+      "case_id": "O067",
+      "name": "Uwerx",
+      "chain": "mainnet",
+      "path": "src/test/2023-08/Uwerx_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 3.8,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:47:21Z"
+    },
+    {
+      "case_id": "O069",
+      "name": "Zunami Protocol",
+      "chain": "mainnet",
+      "path": "src/test/2023-08/Zunami_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 76.9,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:36Z"
+    },
+    {
+      "case_id": "O071",
+      "name": "Balancer V2",
+      "chain": "mainnet",
+      "path": "src/test/2023-08/Balancer_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 14.3,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:47:36Z"
+    },
+    {
+      "case_id": "O072",
+      "name": "EAC",
+      "chain": "bsc",
+      "path": "src/test/2023-08/EAC_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 9.1,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:47:43Z"
+    },
+    {
+      "case_id": "O073",
+      "name": "BlackHole Token",
+      "chain": "bsc",
+      "path": "src/test/2023-10/BH_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.5,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:47:36Z"
+    },
+    {
+      "case_id": "O074",
+      "name": "Beluga",
+      "chain": "arbitrum",
+      "path": "src/test/2023-10/BelugaDex_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 8.3,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:47:44Z"
+    },
+    {
+      "case_id": "O075",
+      "name": "Platypus Finance",
+      "chain": "avalanche",
+      "path": "src/test/2023-10/Platypus03_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 28.5,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:12Z"
+    },
+    {
+      "case_id": "O076",
+      "name": "MicDao",
+      "chain": "bsc",
+      "path": "src/test/2023-10/MicDao_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.8,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:47:45Z"
+    },
+    {
+      "case_id": "O077",
+      "name": "ElephantStatus",
+      "chain": "bsc",
+      "path": "src/test/2023-12/ElephantStatus_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.4,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:47:46Z"
+    },
+    {
+      "case_id": "O080",
+      "name": "Gamma",
+      "chain": "arbitrum",
+      "path": "src/test/2024-01/Gamma_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 15.9,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:02Z"
+    },
+    {
+      "case_id": "O082",
+      "name": "BlueBerry",
+      "chain": "mainnet",
+      "path": "src/test/2024-02/BlueberryProtocol_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 14.2,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:00Z"
+    },
+    {
+      "case_id": "O083",
+      "name": "WOOFi Swap",
+      "chain": "arbitrum",
+      "path": "src/test/2024-03/Woofi_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 11.7,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:12Z"
+    },
+    {
+      "case_id": "O084",
+      "name": "ZongZiFa",
+      "chain": "bsc",
+      "path": "src/test/2024-03/ZongZi_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 1.4,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:03Z"
+    },
+    {
+      "case_id": "O086",
+      "name": "Z123",
+      "chain": "bsc",
+      "path": "src/test/2024-04/Z123_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.5,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:03Z"
+    },
+    {
+      "case_id": "O087",
+      "name": "SATURN",
+      "chain": "bsc",
+      "path": "src/test/2024-05/SATURN_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.5,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:04Z"
+    },
+    {
+      "case_id": "O088",
+      "name": "SteamSwap",
+      "chain": "bsc",
+      "path": "src/test/2024-06/SteamSwap_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.5,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:04Z"
+    },
+    {
+      "case_id": "O089",
+      "name": "UwU Lend",
+      "chain": "mainnet",
+      "path": "src/test/2024-06/UwuLend_First_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 86.1,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:49:30Z"
+    },
+    {
+      "case_id": "O090",
+      "name": "UwU Lend",
+      "chain": "mainnet",
+      "path": "src/test/2024-06/UwuLend_Second_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 45.7,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:58Z"
+    },
+    {
+      "case_id": "O093",
+      "name": "Zenterest",
+      "chain": "mainnet",
+      "path": "src/test/2024-08/Zenterest_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 5.8,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:18Z"
+    },
+    {
+      "case_id": "O094",
+      "name": "Caterpillar Coin",
+      "chain": "bsc",
+      "path": "src/test/2024-09/Caterpillar_Coin_CUT_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 1.5,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:19Z"
+    },
+    {
+      "case_id": "O095",
+      "name": "FireToken",
+      "chain": "mainnet",
+      "path": "src/test/2024-10/FireToken_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 11.3,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:31Z"
+    },
+    {
+      "case_id": "O096",
+      "name": "LeadBlock's Morpho Blue Market",
+      "chain": "mainnet",
+      "path": "src/test/2024-10/MorphoBlue_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 24.8,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:55Z"
+    },
+    {
+      "case_id": "O100",
+      "name": "vETH",
+      "chain": "mainnet",
+      "path": "src/test/2024-11/vETH_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 15.7,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:48:52Z"
+    },
+    {
+      "case_id": "O101",
+      "name": "Polter Finance",
+      "chain": "fantom",
+      "path": "src/test/2024-11/PolterFinance_exploit.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 125.0,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:57Z"
+    },
+    {
+      "case_id": "O104",
+      "name": "BBXToken",
+      "chain": "bsc",
+      "path": "src/test/2025-03/BBXToken_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 22.2,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:49:18Z"
+    },
+    {
+      "case_id": "O113",
+      "name": "FixedTokenBSwap",
+      "chain": "mainnet",
+      "path": "src/test/2025-06/FixedTokenBSwap_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 19.1,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:49:17Z"
+    },
+    {
+      "case_id": "O116",
+      "name": "New Gold Protocol",
+      "chain": "bsc",
+      "path": "src/test/2025-09/NGP_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 2.4,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:49:19Z"
+    },
+    {
+      "case_id": "O118",
+      "name": "Moonwell Lending",
+      "chain": "base",
+      "path": "src/test/2025-11/Moonwell_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 26.5,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:49:44Z"
+    },
+    {
+      "case_id": "O119",
+      "name": "DRLVaultV3",
+      "chain": "mainnet",
+      "path": "src/test/2025-11/DRLVaultV3_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 53.4,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:12Z"
+    },
+    {
+      "case_id": "O121",
+      "name": "Makina",
+      "chain": "mainnet",
+      "path": "src/test/2026-01/makina_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 1.5,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:49:32Z"
+    },
+    {
+      "case_id": "O122",
+      "name": "Moonwell Lending",
+      "chain": "base",
+      "path": "src/test/2026-02/Moonwell_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 1.1,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:49:33Z"
+    },
+    {
+      "case_id": "O130",
+      "name": "WhaleBit",
+      "chain": "polygon",
+      "path": "src/test/2026-03/WhalebitOracleManipulation_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 31.5,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:05Z"
+    },
+    {
+      "case_id": "O132",
+      "name": "Denaria vAMM",
+      "chain": "linea",
+      "path": "src/test/2026-04/PerpPair_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.6,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:49:45Z"
+    },
+    {
+      "case_id": "O134",
+      "name": "Singularity Finance",
+      "chain": "base",
+      "path": "src/test/2026-04/SingularityDynaVault_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 39.6,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:24Z"
+    },
+    {
+      "case_id": "O135",
+      "name": "Sharwa.Finance",
+      "chain": "arbitrum",
+      "path": "src/test/2026-05/SharwaMarginTrading_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 23.1,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:28Z"
+    },
+    {
+      "case_id": "O138",
+      "name": "SEA Token",
+      "chain": "arbitrum",
+      "path": "src/test/2026-05/SEAToken_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.7,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:13Z"
+    },
+    {
+      "case_id": "O139",
+      "name": "ElevateFi",
+      "chain": "polygon",
+      "path": "src/test/2026-05/ElevateFi_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.5,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:14Z"
+    },
+    {
+      "case_id": "O140",
+      "name": "AROS",
+      "chain": "bsc",
+      "path": "src/test/2026-05/AROS_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.8,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:14Z"
+    },
+    {
+      "case_id": "O141",
+      "name": "JB",
+      "chain": "bsc",
+      "path": "src/test/2026-06/JB_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.6,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:15Z"
+    },
+    {
+      "case_id": "O142",
+      "name": "DLMC",
+      "chain": "bsc",
+      "path": "src/test/2026-06/DLMC_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.5,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:15Z"
+    },
+    {
+      "case_id": "O143",
+      "name": "Edel",
+      "chain": "mainnet",
+      "path": "src/test/2026-07/edel-xstock_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 26.4,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:42Z"
+    },
+    {
+      "case_id": "O149",
+      "name": "MOKE",
+      "chain": "bsc",
+      "path": "src/test/2026-10/MOKE_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 7.2,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:31Z"
+    },
+    {
+      "case_id": "O152",
+      "name": "Arrakis V1",
+      "chain": "mainnet",
+      "path": "src/test/2026-08/ArrakisGUNI_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 11.7,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:39Z"
+    },
+    {
+      "case_id": "O157",
+      "name": "Float Protocol",
+      "chain": "mainnet",
+      "path": "src/test/2026-08/FloatProtocol_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 10.8,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:42Z"
+    },
+    {
+      "case_id": "O158",
+      "name": "Secured Finance Lending",
+      "chain": "mainnet",
+      "path": "src/test/2026-09/SecuredFi_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 2.2,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:42Z"
+    },
+    {
+      "case_id": "O159",
+      "name": "BeatXswap",
+      "chain": "bsc",
+      "path": "src/test/2026-09/BeatXswap_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.7,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:42Z"
+    },
+    {
+      "case_id": "O160",
+      "name": "Flamincome",
+      "chain": "mainnet",
+      "path": "src/test/2026-09/Flamincome_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.8,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:43Z"
+    },
+    {
+      "case_id": "O166",
+      "name": "YYDS",
+      "chain": "bsc",
+      "path": "src/test/2026-12/YYDS_exp.sol",
+      "status": "passed",
+      "returncode": 0,
+      "timed_out": false,
+      "duration_s": 0.6,
+      "tests_passed": 1,
+      "tests_failed": 0,
+      "reason": "",
+      "harness_flags": [
+        "--fork-state-by-number",
+        "--hardfork",
+        "cancun",
+        "--disable-block-gas-limit"
+      ],
+      "finished_at": "2026-12-21T15:50:43Z"
+    }
+  ]
+}

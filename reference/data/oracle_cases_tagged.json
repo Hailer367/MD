@@ -1,0 +1,3902 @@
+[
+  {
+    "id": "O001",
+    "name": "Synthetix v1+v2",
+    "date": "2019-06-25",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": null,
+    "description": "An oracle price feed reported Korean Won at 1000x higher than actual rate due to API outage reducing redundancy. A trading bot exploited the misconfiguration to generate over 37M sETH in profits within an hour. All funds were recovered through white-hat negotiation and bug bounty.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P07",
+    "also": [],
+    "mechanism": "KRW feed reported 1000\u00d7 high after API redundancy outage \u2192 bot exploited mispriced sETH.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O002",
+    "name": "Ooki",
+    "date": "2020-02-15",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 350000,
+    "description": "Attackers exploited bZx price oracle on February 14-15, 2020, taking flash loans and spreading funds across exchanges to manipulate wrapped bitcoin prices, profiting $350K. Oracle lacked sufficient price source diversity.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Flash loans + multi-exchange trades manipulated wrapped BTC price; oracle lacked source diversity.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O003",
+    "name": "Ooki",
+    "date": "2020-02-18",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 650000,
+    "description": "On February 18, 2020 during ETHDenver, bZx was exploited via multi-protocol oracle manipulation across Kyber, Uniswap, dYdX, and Compound in a single transaction. Attacker manipulated sUSD pricing and front-ran liquidations, resulting in ~$645,000 in losses from dependence on unvalidated on-chain price oracles.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Multi-protocol (Kyber/Uniswap/dYdX/Compound) sUSD price manipulation + front-run liquidations.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O004",
+    "name": "MakerDAO",
+    "date": "2020-03-12",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Stale Oracle Price",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 8320000,
+    "description": "During the March 12 ETH crash (43% in one day), the Maker Medianizer oracle failed to update due to network congestion and high gas fees, leaving the system with stale prices. Liquidators exploited this by bidding zero DAI for collateral worth millions, acquiring 62K ETH for free. 36% of liquidations resulted in zero-bid auctions, causing a $6M DAI shortfall and $4M bad debt before governance intervention.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P06",
+    "also": [],
+    "mechanism": "Oracle stalled in the 43% ETH crash \u2192 zero-DAI liquidation auctions left bad debt.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O005",
+    "name": "Eminence",
+    "date": "2020-09-28",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 15000000,
+    "description": "Eminence, an incomplete unaudited DeFi project by Andre Cronje, was exploited less than 3 hours after launch. The attacker borrowed 15M DAI from Uniswap, bought EMN, burned half for eAAVE to artificially inflate the price, then withdrew from the bonding curve at the manipulated price, draining the protocol.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Bonding-curve price inflated by burning EMN for eAAVE, then withdrawn at manipulated price.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O006",
+    "name": "Harvest Finance",
+    "date": "2020-10-26",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 24000000,
+    "description": "Harvest Finance exploited October 26, 2020 for $24-34M via Curve oracle manipulation. Attacker deployed $50M flashloan to skew the Curve y-pool USDT/USDC balance, then repeatedly minted fTokens at depressed valuation and redeemed at normal price (~30 times in 7 minutes).",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2020-10/HarvestFinance_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2020-10/HarvestFinance_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 11129473,
+    "poc_tx": null,
+    "pattern": "P04",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Curve y-pool imbalance depressed fToken valuation; minted at low value, redeemed at normal ~30\u00d7.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O007",
+    "name": "ValueDefi",
+    "date": "2020-11-14",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 7400000,
+    "description": "On November 14, 2020, Value DeFi's MultiStablesVault was exploited for $7.4M DAI via a two-stage flashloan attack that manipulated stablecoin exchange rates through Curve's AMM-based oracle. The attacker voluntarily returned $2M after Value DeFi offered a $1M bounty.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "Two-stage flash loan skewed Curve stablecoin exchange rates used by MultiStablesVault.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O008",
+    "name": "CheeseBank",
+    "date": "2020-11-16",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 3300000,
+    "description": "On November 6, 2020, CheeseBank was exploited for $3.3M via price oracle manipulation. The attacker borrowed 21,000 ETH via dYdX flashloan, purchased Cheese tokens on Uniswap to pump the price, deposited LP tokens, and borrowed all available stablecoins (USDC/USDT/DAI) against the inflated collateral.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Uniswap Cheese price pumped \u2192 inflated LP collateral \u2192 borrowed all stables.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O009",
+    "name": "Warp Protocol",
+    "date": "2020-12-18",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 7800000,
+    "description": "On December 17-18, 2020, an attacker exploited Warp Finance's gameable oracle by flash loaning 2.9M DAI and 344.8K WETH from dYdX to manipulate DAI/Uniswap prices, inflating LP collateral value to borrow 3.86M DAI and 3.9M USDC, draining $7.76 million total.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P04",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Uniswap DAI/WETH spot prices inflated LP collateral value \u2192 borrowed $7.76M.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O010",
+    "name": "Yearn Finance",
+    "date": "2021-02-05",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 11000000,
+    "description": "On February 4, 2021, attacker used flashloans to acquire 215,000 ETH, then deposited borrowed USDC/DAI into Yearn's yDAI vault at manipulated exchange rates without sufficient slippage protection. The vault lost $11M; attacker profited ~$2.7M after $3.5M in fees.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2021-02/Yearn_ydai_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2021-02/Yearn_ydai_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 11792183,
+    "poc_tx": null,
+    "pattern": "P04",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Flash loans manipulated vault exchange rate; deposited at manipulated rate without slippage protection.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O011",
+    "name": "BT Finance",
+    "date": "2021-02-12",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1500000,
+    "description": "BT Finance was exploited via flash loan attack that manipulated price oracles, draining over $1.5 million from the protocol.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Flash-loan oracle price manipulation drained >$1.5M (few public details).",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O012",
+    "name": "DEUS Finance",
+    "date": "2021-03-15",
+    "chain": [
+      "Fantom"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 3000000,
+    "description": "DEUS Finance lost $3M to a flash loan attack that manipulated the USDC/DEI oracle, triggering incorrect liquidations due to insufficient price checks.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [
+      "P12"
+    ],
+    "mechanism": "USDC/DEI oracle manipulated by flash loan \u2192 incorrect liquidations due to weak price checks.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O013",
+    "name": "xToken",
+    "date": "2021-05-12",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 24000000,
+    "description": "On May 12, 2021, xToken was exploited when an attacker used an $81M flash loan (61,800 ETH) from dYdX to manipulate Kyber Network's oracle, enabling minting of xSNXa tokens at manipulated prices for ETH and SNX. The xBNTa contract had an additional flaw allowing minting with any token, not just BNT.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Kyber oracle manipulated \u2192 minted xSNXa at wrong price; xBNTa mint accepted any token.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O014",
+    "name": "Venus Protocol",
+    "date": "2021-05-18",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 100000000,
+    "description": "An attacker manipulated XVS spot price via low liquidity on centralized exchanges, driving it from $70 to $143 and back to $76. Using inflated XVS collateral, they borrowed 2,000 BTC and 5,700 ETH. Liquidations cascaded as borrowers defaulted, and Venus absorbed 100M+ USD in bad debt.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P10",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "XVS spot pumped $70\u2192$143 on thin venues \u2192 inflated collateral, borrowed BTC/ETH; bad debt.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O015",
+    "name": "Bunny",
+    "date": "2021-05-19",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 45000000,
+    "description": "On May 19, 2021, PancakeBunny was exploited via flashloan-enabled oracle manipulation. Attacker manipulated USDT/BNB and BUNNY/BNB exchange rates to mint 7M BUNNY and steal 114,631 WBNB (~$45M), crashing BUNNY price.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2021-05/PancakeBunny_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2021-05/PancakeBunny_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 7556330,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "PancakeSwap USDT/BNB and BUNNY/BNB rates inflated \u2192 over-minted BUNNY, drained WBNB.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O016",
+    "name": "Impossible Finance",
+    "date": "2021-06-21",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 500000,
+    "description": "Impossible Finance was attacked via flash loan when an attacker created a fake token (AAA/BBB) to manipulate liquidity pool prices. The attacker extracted 229.84 ETH (~$500K) through multiple swaps at artificial prices.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Fake AAA/BBB token pair created to manipulate pool prices and extract 229.84 ETH.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O017",
+    "name": "Zerogoki",
+    "date": "2021-08-08",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 670000,
+    "description": "On August 8, 2021, Zerogoki was exploited for approximately $670K when an attacker provided a price oracle signed by legitimate private keys but containing crafted token swap amounts, bypassing normal validation and allowing unauthorized fund extraction.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P08",
+    "also": [],
+    "mechanism": "Price payload carried legitimate signatures but attacker-crafted swap amounts bypassed validation.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O018",
+    "name": "Dot.Finance",
+    "date": "2021-08-25",
+    "chain": [
+      "Binance Smart Chain"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 429724,
+    "description": "On August 25, 2021, Dot.Finance on BSC was exploited via a flash loan attack that manipulated the VaultPinkBNB contract's token pricing. The attacker injected Cake tokens to inflate the performanceFee parameter, enabling the mintFor function to create excessive pink tokens worth approximately $429.7K.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P11",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Injected CAKE inflated performanceFee parameter \u2192 mintFor minted excessive PINK.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O019",
+    "name": "xToken",
+    "date": "2021-08-29",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 4500000,
+    "description": "An attacker used an $81M flashloan from dYdX to manipulate SNX price downward, then exploited an access control vulnerability in xToken's callFunction to purchase SNX at artificially depressed prices, stealing $4.5M in value.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "SNX price pushed down with flash loan + access-control flaw in callFunction \u2192 bought SNX cheap.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O020",
+    "name": "Vee Finance",
+    "date": "2021-09-21",
+    "chain": [
+      "Avalanche"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 34000000,
+    "description": "Vee Finance on Avalanche was exploited on September 21, 2021 for ~$34-35M ($9M BTC + $26.2M ETH). The attacker manipulated Pangolin DEX prices by creating fake trading pairs and executing manipulative trades to distort prices that Vee Finance used as its single oracle source.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Fake Pangolin pairs + manipulative trades distorted single oracle source; $34M drained.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O021",
+    "name": "Indexed Finance",
+    "date": "2021-10-14",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 16000000,
+    "description": "On October 14, 2021, Indexed Finance's DEFI5 and CC10 pools were drained of $16M via a sophisticated flashloan attack. The attacker used massive flashloans to knock pool balances out of equilibrium, purchased component assets at heavily discounted rates, and executed the entire attack within a single transaction.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2021-10/IndexedFinance_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2021-10/IndexedFinance_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 13417948,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "Flash loans knocked DEFI5/CC10 pool balances out of equilibrium; component prices distorted.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O022",
+    "name": "Alpha Homora",
+    "date": "2021-10-23",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 147000,
+    "description": "MEV bot extracted value from Alpha Homora V2 via sandwich attack on Uniswap V2 addLiquidity function. The attacker took advantage of implicit assumptions in Uniswap's contract that were not enforced at the contract level, allowing slippage to bypass checks on certain trade paths.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "MEV sandwich on Uniswap V2 addLiquidity exploited implicit assumptions / slippage bypass.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O023",
+    "name": "CREAM Lending",
+    "date": "2021-10-27",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 130000000,
+    "description": "On October 27, 2021, CREAM Finance was exploited for $130 million via flashloan-enabled oracle manipulation. Attacker used flashloans from MakerDAO and Aave to manipulate yUSD price, then minted unbacked yUSD and crYUSD by exploiting vault accounting and composability across Curve and Aave.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2021-10/Cream_2_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2021-10/Cream_2_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 13499797,
+    "poc_tx": null,
+    "pattern": "P04",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "yUSD price inflated via vault accounting + Curve/Aave composability; minted unbacked yUSD collateral.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O024",
+    "name": "Vesper Finance",
+    "date": "2021-11-03",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 3370000,
+    "description": "Vesper Lend on Rari Fuse Pool #23 exploited when Uniswap v3 oracle returned infinite VUSD price due to missing bounds checking. Attacker claimed unlimited collateral and borrowed ~$3.37M in miscellaneous assets.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P02",
+    "also": [
+      "P07"
+    ],
+    "mechanism": "Uniswap V3 oracle lacked bounds checks \u2192 returned infinite VUSD price; unlimited collateral.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O025",
+    "name": "Ploutoz",
+    "date": "2021-11-23",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 365000,
+    "description": "Attacker manipulated the DOP token price on Ploutoz Finance and used it as collateral to borrow CAKE, ETH, BTCB and other assets. After exchanging borrowed tokens to BNB via ParaSwap and PancakeSwap, attacker cashed out through Tornado Cash. Initial funds for the attack were withdrawn from Tornado Cash, indicating pre-planned coordination.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2021-11/Ploutoz_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2021-11/Ploutoz_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 12886415,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "DOP token price manipulated on BSC and used as collateral to borrow CAKE/ETH/BTCB.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O026",
+    "name": "Visor Finance",
+    "date": "2021-11-28",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 975720,
+    "description": "Attacker exploited Visor's OHM-ETH 1% LP management contract by manipulating the Uniswap V3 pool price through large swaps. The steep liquidity gradient in the OHM-ETH pair made it susceptible to price manipulation via asset dump-and-buyback. User funds were secured and losses were covered by Visor's treasury.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2021-12/Visor_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2021-12/Visor_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 13849006,
+    "poc_tx": null,
+    "pattern": "P02",
+    "also": [],
+    "mechanism": "Uniswap V3 OHM-ETH pool price moved; steep liquidity gradient let attacker manipulate LP management.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O027",
+    "name": "Float Protocol",
+    "date": "2022-01-15",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1160000,
+    "description": "Float Protocol's pool on RariCapital was exploited through oracle manipulation of the FLOAT/USDC Uniswap V3 pool. Insufficient liquidity in the pool allowed an attacker to create a fake position marking FLOAT at trillions of USDC per token. The exploited Uniswap V3 oracle reported this manipulated price, allowing the attacker to use FLOAT as infinite collateral to borrow all available assets.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P02",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "Thin FLOAT/USDC V3 pool + fake position marked FLOAT at trillions USDC \u2192 infinite collateral.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O028",
+    "name": "DEUS Finance",
+    "date": "2022-03-15",
+    "chain": [
+      "Fantom"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 3000000,
+    "description": "Deus Finance derivatives platform was exploited via oracle manipulation. A flash loan was used to move prices in Solidly and Spirit pools, causing the Muon oracle to report inflated prices. This triggered cascading liquidations rendering users insolvent.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [
+      "P12"
+    ],
+    "mechanism": "Flash loan moved Solidly/Spirit prices; Muon oracle reported inflated prices \u2192 liquidation cascade.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O029",
+    "name": "Inverse Finance Frontier",
+    "date": "2022-04-02",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 15600000,
+    "description": "On April 2, 2022, an attacker injected ~$3M in ETH into SushiSwap INV/ETH to artificially inflate the Keep3r price feed, then borrowed $15.6M (DOLA, ETH, WBTC, YFI) from Inverse Finance's Anchor market using inflated INV collateral.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "ETH injected into SushiSwap INV/ETH inflated Keep3r feed \u2192 borrowed $15.6M against INV.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O030",
+    "name": "Elephant Money",
+    "date": "2022-04-12",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 22200000,
+    "description": "On April 12, 2022, Elephant Money on BSC was exploited via flash loan attack. Attacker borrowed 131K WBNB and 91M BUSD, manipulated ELEPHANT price via the manipulable oracle, and exploited insufficient flash loan guards in the TRUNK redemption mechanism to steal ~$22.2M.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2022-04/Elephant_Money_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-04/Elephant_Money_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 16886438,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Flash loan manipulated ELEPHANT price + weak flash-loan guards in TRUNK redemption.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O031",
+    "name": "DEUS Finance",
+    "date": "2022-04-28",
+    "chain": [
+      "Fantom"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 13400000,
+    "description": "DEUS Finance exploited on April 28, 2022 for $13.4M via flashloan oracle manipulation. A $143M flashloan skewed the DEI/USDC pool on Solidly, inflating DEI's oracle price to enable overborrowing. Attacker moved funds through Tornado Cash.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2022-04/deus_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-04/deus_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "fantom",
+    "poc_block": 37093708,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [
+      "P12"
+    ],
+    "mechanism": "$143M flash loan skewed Solidly DEI/USDC pool, inflating DEI oracle \u2192 overborrow.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O032",
+    "name": "Venus Protocol",
+    "date": "2022-05-12",
+    "chain": [
+      "Binance Smart Chain"
+    ],
+    "technique": "Stale Oracle Price",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 11200000,
+    "description": "Venus LUNA market had a hardcoded $0.10 minimum price while Chainlink froze updates due to LUNA volatility. Attackers bought LUNA at drastically reduced prices and used it as collateral at $0.10/token to borrow other assets, extracting $11.2M before Venus suspended the market.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P06",
+    "also": [],
+    "mechanism": "Chainlink LUNA frozen with hardcoded $0.10 floor \u2192 bought cheap LUNA, borrowed at $0.10.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O033",
+    "name": "Blizz Finance",
+    "date": "2022-05-13",
+    "chain": [
+      "Avalanche"
+    ],
+    "technique": "Stale Oracle Price",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 8300000,
+    "description": "Blizz Finance on Avalanche was drained of ~$8.3M in May 2022 when Chainlink froze LUNA pricing at $0.10 far above market value during Terra's collapse, allowing overcollateralized borrowing.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P06",
+    "also": [],
+    "mechanism": "Chainlink LUNA froze at $0.10 during Terra collapse \u2192 over-borrowed against inflated LUNA.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O034",
+    "name": "Anchor",
+    "date": "2022-05-29",
+    "chain": [
+      "Terra"
+    ],
+    "technique": "Stale Oracle Price",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 800000,
+    "description": "After Luna 2.0 launch, Chainlink froze LUNC price updates while the oracle maintained a hardcoded $0.10 minimum. An attacker deposited bLUNA at vastly inflated collateral value and borrowed 40M UST for a net $800K profit. Anchor froze markets immediately upon discovery.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P06",
+    "also": [],
+    "mechanism": "LUNC oracle frozen at $0.10 minimum \u2192 bLUNA collateral inflated, borrowed 40M UST.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O035",
+    "name": "Inverse Finance Frontier",
+    "date": "2022-06-16",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 5800000,
+    "description": "On June 16, 2022, Inverse Finance Frontier was exploited for $1.3M direct loss ($5.8M protocol loss) via oracle manipulation. Attacker flash-borrowed 27K wBTC, swapped into Curve tricrypto to inflate yvcrv3crypto LP price, then borrowed DOLA against inflated collateral.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2022-06/InverseFinance_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-06/InverseFinance_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 14972418,
+    "poc_tx": null,
+    "pattern": "P04",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Flash-borrowed wBTC \u2192 Curve tricrypto \u2192 yvcrv3crypto LP price inflated; borrowed DOLA.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O036",
+    "name": "pandorachainDAO",
+    "date": "2022-06-22",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 128000,
+    "description": "On June 22, 2022, pandorachainDAO on BSC suffered a flash loan attack exploiting price oracle manipulation. The attacker leveraged flash loans to artificially manipulate asset prices and execute profitable transactions on the platform, extracting approximately $128,000 in value.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Flash loan artificially manipulated asset prices for profit (~$128K; limited public detail).",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O037",
+    "name": "SpaceGodzilla",
+    "date": "2022-07-13",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 25379,
+    "description": "On July 13, 2022, SpaceGodzilla on BSC was exploited via a flash loan attack combined with price manipulation. The attacker borrowed 2.95M BUSD, swapped into SpaceGodzilla tokens to inflate the price in PancakeSwap, then swapped back to BUSD for a profit of 25,378 BUSD, which was converted to BNB and laundered through Tornado Cash.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2022-07/SpaceGodzilla_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-07/SpaceGodzilla_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 19523980,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Borrowed BUSD, pumped SpaceGodzilla on PancakeSwap, sold back for 25,378 BUSD profit.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O038",
+    "name": "Nirvana V1",
+    "date": "2022-07-28",
+    "chain": [
+      "Solana"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 3500000,
+    "description": "Nirvana V1 lost $3.5M on July 28, 2022 to a flashloan attack via Solend. Attacker borrowed 10M USDC, minted 10M+ ANA at artificially low prices by manipulating the oracle, swapped for USDT, and repaid the flashloan. ANA crashed 85% from $8.97 to $0.81.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Flash loan from Solend manipulated ANA oracle \u2192 minted ANA cheaply, swapped for USDT.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O039",
+    "name": "EGD Finance",
+    "date": "2022-08-07",
+    "chain": [
+      "Binance Smart Chain"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 36000,
+    "description": "EGD Finance's reward calculation directly relied on token price without flash loan protection. Attackers used a flashloan to manipulate the USDT/EGD ratio in the PancakeSwap pool, artificially inflating EGD price and claiming excessive rewards.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2022-08/EGD_Finance_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-08/EGD_Finance_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 20245522,
+    "poc_tx": null,
+    "pattern": "P11",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Reward calculation used live USDT/EGD PancakeSwap ratio; flash pump inflated EGD rewards.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O040",
+    "name": "Nereus Finance",
+    "date": "2022-09-06",
+    "chain": [
+      "Avalanche"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 371000,
+    "description": "Nereus Finance on Avalanche was exploited when the protocol lacked time-weighted average price protection for newly introduced collateral types. The attacker manipulated prices through Trader Joe and Curve, extracting $371,000 in USDC.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2022-09/NXUSD_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-09/NXUSD_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "avalanche",
+    "poc_block": 19613451,
+    "poc_tx": null,
+    "pattern": "P03",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "New collateral listed without TWAP protection; Trader Joe + Curve prices manipulated.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O041",
+    "name": "RES Token",
+    "date": "2022-10-06",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 290000,
+    "description": "On October 6, 2022, RES Token was exploited via a flash loan attack that manipulated the pool price. The attacker used the thisAtoB function to swap tokens multiple times at artificially inflated prices, extracting ~$290K in repeated transactions.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2022-10/RES_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-10/RES_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 21948016,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Repeated thisAtoB swaps manipulated pool price for profit (~$290K).",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O042",
+    "name": "Mango Markets V3",
+    "date": "2022-10-11",
+    "chain": [
+      "Solana"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 115000000,
+    "description": "Attacker used $5M initial capital to take a MANGO-PERP position and pumped spot price via large purchases on another account, creating artificial collateral worth $423M to borrow $110-116M. Protocol relied on liquidity-sensitive price feeds vulnerable to large single-account manipulation.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P10",
+    "also": [
+      "P12"
+    ],
+    "mechanism": "$5M MANGO perp/spot pump created $423M collateral on thin market \u2192 borrowed $110M+.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O043",
+    "name": "Moola Market",
+    "date": "2022-10-18",
+    "chain": [
+      "Celo"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 8400000,
+    "description": "On October 18, 2022, attacker exploited Moola Market on Celo by manipulating MOO token's low-liquidity price oracle to inflate collateral value, allowing unauthorized borrows and draining $8.4M in multiple tokens.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P10",
+    "also": [],
+    "mechanism": "Low-liquidity MOO oracle inflated collateral \u2192 borrowed and drained $8.4M.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O044",
+    "name": "QuickSwap Market",
+    "date": "2022-10-24",
+    "chain": [
+      "Polygon"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 220000,
+    "description": "On October 24, 2022, QuickSwap's Market XYZ lending market on Polygon was exploited for $220K via a read-only reentrancy vulnerability in the Curve LP Oracle. An attacker used a flash loan to manipulate spot prices, inflating collateral values to drain assets from the market. The exploit affected LDO, MATIC, and staked MATIC tokens, leading QuickSwap to shut down its lending service.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2022-10/Market_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-10/Market_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "polygon",
+    "poc_block": 34716800,
+    "poc_tx": null,
+    "pattern": "P05",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "Read-only reentrancy in Curve LP oracle allowed inflated collateral valuation on Market XYZ.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O045",
+    "name": "Save",
+    "date": "2022-11-02",
+    "chain": [
+      "Solana"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1260000,
+    "description": "On November 2, 2022, an attacker manipulated USDH price on Saber DEX from $1 to ~$15 to inflate collateral value on Solend, borrowing across isolated pools. By locking the Saber account to prevent arbitrage, the attacker created approximately $1.26M in bad debt.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [
+      "P10"
+    ],
+    "mechanism": "USDH on Saber pushed to ~$15; attacker locked Saber account to block arbitrage, bad debt on Solend.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O046",
+    "name": "Pando Rings",
+    "date": "2022-11-06",
+    "chain": [
+      "Mixin"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 22000000,
+    "description": "On November 5-6, 2022, Pando Rings suffered an oracle manipulation attack when an attacker inflated sBTC-WBTC LP token values in the oracle, enabling borrowing against inflated collateral and stealing approximately $20-22M.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P04",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "sBTC-WBTC LP token value inflated in oracle \u2192 borrowed against inflated collateral.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O047",
+    "name": "APC",
+    "date": "2022-12-01",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 6000,
+    "description": "APC token on BSC was exploited through a combined flash loan and price manipulation attack. The attacker used a flash loan to artificially inflate the token price, enabling profitable swaps.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2022-12/APC_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-12/APC_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 23527906,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Flash loan inflated APC token price \u2192 profitable swaps (~$6K).",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O048",
+    "name": "BBOX",
+    "date": "2022-12-05",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": null,
+    "description": "BBOX token on BSC was exploited through a flash loan price manipulation attack. The attacker used a flash loan to artificially move the token price on DEX, enabling profitable transactions.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2022-12/BBOX_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-12/BBOX_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 23106506,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Flash loan moved BBOX price on DEX \u2192 profitable swaps (loss unreported).",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O049",
+    "name": "Lodestar V0",
+    "date": "2022-12-10",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 6900000,
+    "description": "On December 10, 2022 Lodestar Finance V0 on Arbitrum suffered a flashloan and oracle manipulation attack when an attacker manipulated the price of PlutusDAO's plvGLP token to 1.83 GLP per plvGLP, then used flashloans to borrow all available platform liquidity with the inflated collateral, resulting in $6.9M loss.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2022-12/Lodestar_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-12/Lodestar_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "arbitrum",
+    "poc_block": 45121903,
+    "poc_tx": null,
+    "pattern": "P04",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "plvGLP price manipulated to 1.83 GLP/plvGLP \u2192 borrowed all platform liquidity ($6.9M).",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O050",
+    "name": "MU&MUG",
+    "date": "2022-12-10",
+    "chain": [
+      "Avalanche"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 57000,
+    "description": "MU&MUG tokens on Avalanche were exploited through a flash loan price manipulation attack. The attacker used a flash loan to artificially inflate the token price, enabling profitable swaps that drained $57K.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2022-12/MUMUG_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-12/MUMUG_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "avalanche",
+    "poc_block": 23435294,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Flash loan manipulated MU/MUG bond-bank prices \u2192 $57K drained.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O051",
+    "name": "TiFi",
+    "date": "2022-12-10",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 43500,
+    "description": "TIFIToken on BSC suffered a flash loan price manipulation attack. The attacker used a flash loan to artificially move the token price, enabling profitable transactions on decentralized exchanges.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2022-12/TIFI_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-12/TIFI_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 23778726,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Flash loan moved TIFIToken price \u2192 profitable DEX swaps (~$43.5K).",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O052",
+    "name": "BGLD",
+    "date": "2022-12-12",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 18000,
+    "description": "BGLD, a deflationary token on BSC, was exploited through a flash loan price manipulation attack. The attacker used a flash loan to artificially inflate the token price, enabling a profitable swap on PancakeSwap.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2022-12/BGLD_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-12/BGLD_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 23844529,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Flash loan inflated BGLD price \u2192 profitable PancakeSwap swap (~$18K).",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O053",
+    "name": "ElasticSwap",
+    "date": "2022-12-13",
+    "chain": [
+      "Avalanche",
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 850000,
+    "description": "On December 13, 2022, ElasticSwap was exploited on Avalanche and Ethereum via inconsistent accounting between addLiquidity (constant K) and removeLiquidity (pool balance), draining ~$854K.",
+    "source": "",
+    "returnedFunds": 520650,
+    "poc": "src/test/2022-12/ElasticSwap_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2022-12/ElasticSwap_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "avalanche",
+    "poc_block": 23563709,
+    "poc_tx": null,
+    "pattern": "P13",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "addLiquidity used constant-K accounting while removeLiquidity used pool balance; drained $854K.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O054",
+    "name": "Roe Finance",
+    "date": "2023-01-11",
+    "chain": [
+      "Ethereum",
+      "Polygon"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 80000,
+    "description": "On January 11, 2023, Roe Finance was exploited for $80K via a flashloan-enabled Uniswap V2 oracle price manipulation attack. The attacker borrowed massive amounts of UNI-v2 tokens to create pool imbalance and manipulated the oracle price, then swapped at the false rate without Roe Finance validating freshness.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-01/RoeFinance_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-01/RoeFinance_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 16384469,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [
+      "P06"
+    ],
+    "mechanism": "Uniswap V2 LP price manipulated via flash loan; no freshness check on oracle.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O055",
+    "name": "BonqDAO",
+    "date": "2023-02-01",
+    "chain": [
+      "Polygon"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1800000,
+    "description": "On February 1, 2023, BonqDAO's collateral pricing read directly from TellorFlex's last reported value with no TWAP, dispute delay, or bounds. An attacker staked 10 TRB to become a reporter, posted an arbitrary wALBT price, minted ~98.65M BEUR against near-worthless collateral, then reversed the price to liquidate other troves. Nominal damage was ~$120M but illiquidity capped realized gains to ~$1-2M.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-02/BonqDAO_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-02/BonqDAO_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "polygon",
+    "poc_block": 38792977,
+    "poc_tx": null,
+    "pattern": "P08",
+    "also": [],
+    "mechanism": "Staked 10 TRB as Tellor reporter, posted arbitrary wALBT price; minted BEUR and liquidated troves.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O056",
+    "name": "Tender Finance",
+    "date": "2023-03-07",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Stale Oracle Price",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1590000,
+    "description": "Tender Finance on Arbitrum exploited March 7, 2023 for $1.59M via misconfigured GMX oracle. Attacker borrowed using only 1 GMX token (~$70 collateral). White-hat negotiated return for $97K bounty.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P07",
+    "also": [],
+    "mechanism": "Misconfigured GMX oracle let attacker borrow against 1 GMX (~$70) collateral.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O057",
+    "name": "DKP",
+    "date": "2023-03-08",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 80000,
+    "description": "DKP token on BSC was exploited through flash loan price manipulation. The attacker leveraged the oracle's reliance on USDT-DKP pair ratios to manipulate token pricing, swapping small amounts to trigger massive price shifts and profiting from the arbitrage.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-03/DKP_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-03/DKP_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 26284131,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Oracle relied on USDT-DKP pair ratio; small swaps caused huge price shifts.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O058",
+    "name": "ParaSpace Lending V1",
+    "date": "2023-03-17",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "NFTfi",
+    "amount_usd": 5000000,
+    "description": "On March 17, 2023 ParaSpace (NFT lending protocol on Ethereum) suffered a price manipulation exploit in the AutoCompoundApe contract allowing attackers to borrow assets with less NFT collateral than required. Security firm BlockSec intercepted the attack and recovered approximately 2,900 ETH ($5M) of BAYC NFTs before the full attack executed.",
+    "source": "",
+    "returnedFunds": 5000000,
+    "poc": "src/test/2023-03/Paraspace_exp_2.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-03/Paraspace_exp_2.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 16845558,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [
+      "P02"
+    ],
+    "mechanism": "AutoCompoundApe price manipulation allowed borrowing with insufficient BAYC collateral.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O059",
+    "name": "Yearn Finance",
+    "date": "2023-04-13",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 11539000,
+    "description": "On April 13, 2023, Yearn Finance's yUSDT vault was exploited through a misconfigured oracle reference pointing to Fulcrum's USDC contract instead of USDT. Attacker exploited the incorrect contract pointer to manipulate share prices, minting 1.2 quadrillion yUSDT by depositing only 10,000 USDT, then selling for $11.54 million.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-04/YearnFinance_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-04/YearnFinance_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 17036774,
+    "poc_tx": null,
+    "pattern": "P07",
+    "also": [],
+    "mechanism": "Oracle pointed at Fulcrum USDC instead of USDT \u2192 minted 1.2 quadrillion yUSDT.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O060",
+    "name": "0vix",
+    "date": "2023-04-28",
+    "chain": [
+      "Polygon"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 2000000,
+    "description": "On April 28, 2023, 0VIX on Polygon was exploited for $2M via flashloan-enabled oracle manipulation. Attacker obtained $6.12M flashloan, manipulated vGSHT/Curve pricing to inflate collateral value, triggered liquidation cascade ($4.33M net loss), and bridged 1,069 ETH to Tornado Cash.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-04/0vix_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-04/0vix_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "polygon",
+    "poc_block": 42054768,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "Flash loan manipulated vGSHT/Curve pricing \u2192 inflated collateral + liquidation cascade.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O061",
+    "name": "LW Token",
+    "date": "2023-05-12",
+    "chain": [
+      "Binance Smart Chain"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 50000,
+    "description": "An attacker exploited the LW token on BSC using a flashloan-based price manipulation attack. The marketAddr account held 173,272 USDT which was used to artificially manipulate the LW price on the PancakeSwap LW-BUSD pair, enabling the attacker to extract approximately 48,415 USDT through price distortion. The LW token price collapsed 69% following the exploit.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-05/LW_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-05/LW_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 28133285,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "USDT market address manipulated LW price on PancakeSwap LW-BUSD pair.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O062",
+    "name": "Jimbos Protocol",
+    "date": "2023-05-28",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 7500000,
+    "description": "On May 28, 2023, Jimbos Protocol on Arbitrum (launched <20 days prior) was exploited for 4,090 ETH via flashloan-enabled oracle manipulation. Attacker took $5.9M flashloan and manipulated JIMBO price to exploit shift/conversion logic lacking slippage protection.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-05/Jimbo_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-05/Jimbo_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "arbitrum",
+    "poc_block": 95144404,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "Flash loan manipulated JIMBO price; shift/conversion logic lacked slippage protection.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O063",
+    "name": "Themis Protocol",
+    "date": "2023-06-27",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 370000,
+    "description": "Themis Protocol relied on DEX spot prices without flashloan protection. Attackers used flashloans to manipulate BLP prices via large wstETH swaps, borrowing assets at inflated collateral values.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-06/Themis_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-06/Themis_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "arbitrum",
+    "poc_block": 105524523,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "DEX spot price used for BLP valuation; flash-loaned wstETH swaps inflated collateral.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O064",
+    "name": "Conic Finance",
+    "date": "2023-07-22",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 300000,
+    "description": "On July 21-22, 2023, Conic Finance suffered two exploits via read-only reentrancy in CurveLPOracleV2. Attackers manipulated perceived prices to drain $3.26 million from the ETH omnipool; a second exploit of $300K occurred shortly after.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-07/Conic_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-07/Conic_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 17740954,
+    "poc_tx": null,
+    "pattern": "P05",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "Read-only reentrancy in CurveLPOracleV2 manipulated LP price during pool callback.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O065",
+    "name": "Carson DeFi",
+    "date": "2023-07-26",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 150000,
+    "description": "Carson DeFi token on BSC was exploited via a flash loan-based price manipulation attack. The attacker used borrowed assets to artificially move prices on connected pools, then captured value from the temporary price imbalance.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-07/Carson_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-07/Carson_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 30306324,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Flash loan moved prices across connected pools; captured temporary imbalance.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O066",
+    "name": "Neutra Finance",
+    "date": "2023-08-01",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 36450,
+    "description": "Neutra Finance's convert() function used spot price to value LP tokens, but two LP tokens with the same name (CMLT-LP) from different pools could be swapped for each other. An attacker exploited this by converting from one LP token pool (CMLT-LP-65eb) to the other (CMLT-LP-2ea3), extracting value from the price differential.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-08/NeutraFinance_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-08/NeutraFinance_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "arbitrum",
+    "poc_block": 117189138,
+    "poc_tx": null,
+    "pattern": "P13",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "Two LP tokens sharing CMLT-LP name mapped to wrong pools; price differential exploited.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O067",
+    "name": "Uwerx",
+    "date": "2023-08-02",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Other",
+    "amount_usd": 327000,
+    "description": "Uwerx was exploited on August 2, 2023 for $327,000 (176 ETH). Attacker flash-loaned 20,000 ETH, swapped for WERX tokens, dumped them into Uniswap pool, then used the skim() function with a specific address. The 1% burn mechanism on transfers created a price imbalance the attacker arbitraged for profit.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-08/Uwerx_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-08/Uwerx_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 17826202,
+    "poc_tx": null,
+    "pattern": "P13",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "1% burn on transfer + skim() created pool imbalance arbitraged for 176 ETH.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O068",
+    "name": "Cypher",
+    "date": "2023-08-07",
+    "chain": [
+      "Solana"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1035000,
+    "description": "Cypher Protocol, a Solana-based futures exchange, was exploited for ~$1.035M via flashloan-enabled price manipulation. The attacker artificially inflated token prices through flashloans and exploited the protocol's economic model through repeated buying and selling at manipulated prices.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P12",
+    "also": [
+      "P09"
+    ],
+    "mechanism": "Flash-loan price inflation + repeated buy/sell at manipulated prices exploited economic model.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O069",
+    "name": "Zunami Protocol",
+    "date": "2023-08-13",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 2100000,
+    "description": "On August 13, 2023, Zunami Protocol lost $2.1M to a flash loan attack that manipulated pricing via donation. The attacker exploited a flawed calcTokenPrice function (total_holdings / token_supply) to inflate pool value, increasing their UZD balance 3.5x before withdrawing through Tornado Cash.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-08/Zunami_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-08/Zunami_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 17908949,
+    "poc_tx": null,
+    "pattern": "P04",
+    "also": [],
+    "mechanism": "Donation inflated calcTokenPrice (total_holdings/token_supply), boosted UZD 3.5\u00d7 before withdrawal.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O070",
+    "name": "Harbor Protocol",
+    "date": "2023-08-19",
+    "chain": [
+      "Comdex"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 250000,
+    "description": "On August 19, 2023, Harbor Protocol's oracle was manipulated via low-liquidity cSwap prices. An attacker borrowed CMST against inflated stOSMO, LUNA, and WMATIC collateral, draining ~$250K and dropping TVL from ~$370K to ~$81K.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P10",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Low-liquidity cSwap prices for stOSMO/LUNA/WMATIC manipulated \u2192 borrowed CMST.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O071",
+    "name": "Balancer V2",
+    "date": "2023-08-27",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 800000,
+    "description": "Balancer V2's boosted pools suffered a $893k-$979k exploit on August 27, 2023 via rate manipulation in linear pools (ERC4626). The attacker manipulated token conversion rates to drain liquidity.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-08/Balancer_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-08/Balancer_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 18004651,
+    "poc_tx": null,
+    "pattern": "P04",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "ERC4626 linear-pool token rate manipulated to drain boosted pool liquidity.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O072",
+    "name": "EAC",
+    "date": "2023-08-29",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 6376,
+    "description": "EAC token on BSC was exploited via a flash loan attack. The attacker used a DODO X flash loan to artificially inflate EAC price, executed large swaps on Pancakeswap to increase token price beyond fair value, then sold the inflated position for profit after repaying the loan.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-08/EAC_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-08/EAC_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 31273018,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "DODO X flash loan pumped EAC on PancakeSwap, then sold inflated position.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O073",
+    "name": "BlackHole Token",
+    "date": "2023-10-12",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 1275000,
+    "description": "BlackHole Token on BSC was exploited when an attacker used a flash loan to manipulate liquidity pool prices. The attacker swapped 22 million USDT through the trading pair to artificially inflate the token price before draining funds from the protocol.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-10/BH_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-10/BH_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 32512073,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "22M USDT swapped through pair to inflate token price, then drained protocol.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O074",
+    "name": "Beluga",
+    "date": "2023-10-13",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 175000,
+    "description": "Beluga Protocol's multichain AMM on Arbitrum was exploited through pool balance manipulation, resulting in approximately 175K USD in losses. Beluga is a Layer 3 infrastructure aggregating liquidity across multiple chains.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-10/BelugaDex_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-10/BelugaDex_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "arbitrum",
+    "poc_block": 140129166,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Pool balance manipulation across AMM drained ~$175K.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O075",
+    "name": "Platypus Finance",
+    "date": "2023-10-13",
+    "chain": [
+      "Avalanche"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 2200000,
+    "description": "On October 12, 2023, Platypus Finance on Avalanche was exploited via three flashloan transactions totaling ~$2.2-2.23M. Attackers manipulated swap prices by altering slippage calculations across multiple liquidity pools, then draining value from the protocol.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-10/Platypus03_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-10/Platypus03_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "avalanche",
+    "poc_block": 36346397,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Slippage calculations across liquidity pools manipulated with flash loans, drained ~$2.2M.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O076",
+    "name": "MicDao",
+    "date": "2023-10-18",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 13000,
+    "description": "MicDao was exploited when an attacker manipulated token supply by burning tokens to artificially reduce total supply and inflate the token price, then sold MicDao tokens for profit and converted the funds to BSC.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-10/MicDao_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-10/MicDao_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 32711747,
+    "poc_tx": null,
+    "pattern": "P13",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Attacker burned tokens to shrink total supply, inflating price, then sold.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O077",
+    "name": "ElephantStatus",
+    "date": "2023-12-06",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 165000,
+    "description": "ElephantStatus was exploited via a flashloan-funded price manipulation attack. The attacker borrowed BUSD, swapped for WBNB, and manipulated the liquidity pool to artificially inflate WBNB price, enabling unintended extraction of value.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2023-12/ElephantStatus_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2023-12/ElephantStatus_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 34114760,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Flash-loaned BUSD\u2192WBNB manipulation of pool price extracted ~$165K.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O078",
+    "name": "Venus Protocol",
+    "date": "2023-12-11",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 274000,
+    "description": "Venus's snBNB oracle experienced a malfunction where Binance Oracle fed an incorrect price (snBNB spiked to $77B), allowing an attacker to buy snBNB at thin liquidity and trigger unintended liquidations. The protocol incurred a shortfall of ~$274K.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P07",
+    "also": [],
+    "mechanism": "Binance Oracle fed snBNB at $77B \u2192 thin-liquidity buys + unintended liquidations.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O079",
+    "name": "Levana Perps",
+    "date": "2023-12-27",
+    "chain": [
+      "Osmosis"
+    ],
+    "technique": "Stale Oracle Price",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1100000,
+    "description": "Over December 13-26, 2023, Levana Protocol on Osmosis was exploited for $1.1M (10% TVL) via Pyth oracle staleness combined with Osmosis fee market bugs. Attacker executed profitable trades during volatile windows with stale price data; elevated gas costs amplified profitability.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P06",
+    "also": [
+      "P12"
+    ],
+    "mechanism": "Pyth price staleness + Osmosis fee market allowed profitable stale-price trades.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O080",
+    "name": "Gamma",
+    "date": "2024-01-04",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 4500000,
+    "description": "On January 4, 2024, Gamma Strategies' hypervisors on Arbitrum were exploited for ~$4.5M via flashloan-induced price manipulation. The vault deposit thresholds were set too high (-50% to +100% price swings), allowing attackers to manipulate underlying asset prices and drain vault positions.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-01/Gamma_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-01/Gamma_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "arbitrum",
+    "poc_block": 166873291,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "Deposit thresholds too wide (\u221250%/+100%); flash-loan price swings drained vaults (~$4.5M).",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O081",
+    "name": "Goledo",
+    "date": "2024-01-28",
+    "chain": [
+      "Conflux"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1700000,
+    "description": "Goledo Finance, a lending protocol on Conflux eSpace, was exploited when an attacker borrowed 11M CFX via flash loan and purchased 24.6M PPI tokens to artificially inflate the price. The attacker then used the inflated PPI price as collateral to borrow 7.9M CFX from Goledo's lending pool. The attacker later contacted Goledo to negotiate.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "11M CFX flash loan bought 24.6M PPI, inflating price used as collateral to borrow CFX.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O082",
+    "name": "BlueBerry",
+    "date": "2024-02-24",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1340000,
+    "description": "On February 22-23, 2024, BlueBerry's lending market was exploited when borrowing was accidentally enabled early. A user obtained a 1 WETH flashloan from Balancer, deposited it into the lending contract to manipulate oracle prices, and overborrowed 457 ETH (~$1.34M). Whitehat c0ffeebabe.eth front-ran the exploit and recovered ~366 ETH (~$1.07M).",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-02/BlueberryProtocol_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-02/BlueberryProtocol_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 19287288,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Borrowing enabled early; 1 WETH flash loan deposited to manipulate oracle, overborrowed 457 ETH.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O083",
+    "name": "WOOFi Swap",
+    "date": "2024-03-05",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 8750000,
+    "description": "WOOFi Swap on Arbitrum was exploited on March 5, 2024 via a flash loan attack on its synthetic proactive market making algorithm. An attacker borrowed 7.7M WOO tokens, exploiting the missing Chainlink price fallback to crash the price and profit ~$8.75M across three swaps in 13 minutes.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-03/Woofi_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-03/Woofi_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "arbitrum",
+    "poc_block": 187381784,
+    "poc_tx": null,
+    "pattern": "P07",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Missing Chainlink fallback in proactive MM; 7.7M WOO flash loan crashed price for ~$8.75M.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O084",
+    "name": "ZongZiFa",
+    "date": "2024-03-25",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 229000,
+    "description": "ZongZiFa token exploit where the attacker artificially inflated token price to profit from the protocol's invitation-reward mechanism, netting approximately 391 WBNB.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-03/ZongZi_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-03/ZongZi_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": null,
+    "poc_tx": "0x247f4b3dbde9d8ab95c9766588d80f8dae835129225775ebd05a6dd2c69cd79f",
+    "pattern": "P11",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Inflated token price to exploit invitation-reward mechanism (~391 WBNB).",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O085",
+    "name": "Zest",
+    "date": "2024-04-12",
+    "chain": [
+      "Stacks"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1000000,
+    "description": "On April 12, 2024, Zest Protocol on Stacks was exploited during its public launch via collateral list manipulation. An attacker repeated collateral entries to artificially inflate their perceived collateral value, borrowed well beyond their actual holdings, and removed 322K STX (approximately $1M). Zest paused contracts, offered a $100K bounty, and promised treasury-backed reimbursement.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P13",
+    "also": [],
+    "mechanism": "Repeated collateral entries inflated perceived collateral value; borrowed 322K STX.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O086",
+    "name": "Z123",
+    "date": "2024-04-22",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 136000,
+    "description": "On April 22, 2024, the Z123 token on BSC was exploited via a flashloan-enabled price manipulation attack. An attacker used a flashloan to acquire large token quantities and manipulate the trading pair price, extracting approximately $136K before repaying the flashloan.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-04/Z123_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-04/Z123_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 38077210,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Flash loan manipulated Z123 trading pair price for ~$136K extraction.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O087",
+    "name": "SATURN",
+    "date": "2024-05-07",
+    "chain": [
+      "BNB"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 9000,
+    "description": "SATURN's transfer logic had a flaw where sync operations were performed before processing incoming token transfers. This allowed attackers to manipulate token reserves via flash loans and extract approximately 15 WBNB from the pool.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-05/SATURN_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-05/SATURN_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 38488208,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Transfer logic called sync before processing incoming tokens; flash loan manipulated reserves.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O088",
+    "name": "SteamSwap",
+    "date": "2024-06-07",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 105000,
+    "description": "SteamSwap (STM) on BNB Chain was attacked via price manipulation allowing the attacker to abuse reserve balance calculations and drain approximately $105K from the DEX.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-06/SteamSwap_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-06/SteamSwap_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 39381373,
+    "poc_tx": null,
+    "pattern": "P13",
+    "also": [],
+    "mechanism": "Reserve balance calculation flaw manipulated STM pools (~$105K).",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O089",
+    "name": "UwU Lend",
+    "date": "2024-06-10",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 20000000,
+    "description": "On June 10, 2024, UwU Lend was exploited for approximately $19.3-20 million. Attacker used flashloans (~$3.8B) to manipulate CurveFinance pools, corrupting 5 of 11 USDe price sources. A second attack on the same protocol followed days later, extracting an additional $3.7 million.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-06/UwuLend_First_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-06/UwuLend_First_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 20061318,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "$3.8B flash loans corrupted 5 of 11 USDe price sources via Curve pools; ~$20M drained.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O090",
+    "name": "UwU Lend",
+    "date": "2024-06-13",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 3700000,
+    "description": "On June 13, 2024, UwU Lend suffered a second $3.7M exploit three days after a $20M hack on June 10. The attacker reused sUSDe tokens stolen in the first exploit as collateral to drain additional pools (uDAI, uWETH, uLUSD, uFRAX, uCRVUSD, uUSDT) because the protocol failed to freeze compromised collateral or revoke stolen token permissions between incidents.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-06/UwuLend_Second_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-06/UwuLend_Second_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 20081503,
+    "poc_tx": null,
+    "pattern": "P13",
+    "also": [
+      "P01",
+      "P04"
+    ],
+    "mechanism": "Second exploit reused stolen sUSDe collateral because market wasn't frozen / permissions not revoked.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O091",
+    "name": "Rho Markets",
+    "date": "2024-07-19",
+    "chain": [
+      "Scroll"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 7600000,
+    "description": "Rho Markets on Scroll lost $7.6M on July 19, 2024 when a private key compromise allowed attacker to transfer oracle contract ownership and manipulate price feeds, draining all USDT and USDC.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P08",
+    "also": [],
+    "mechanism": "Private key compromise \u2192 oracle contract ownership transferred, price feeds manipulated.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O092",
+    "name": "UtopiaSphere",
+    "date": "2024-07-21",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 521000,
+    "description": "On July 21, 2024, UtopiaSphere (UPS) token on BSC was exploited for approximately $521,000 through a flashloan-based price manipulation attack. The attacker exploited the swapBurn() mechanism by flash-loaning 89.672M USDT and 6.424M USDT in vUSDC to manipulate UPS token prices and drain the PancakeSwap pair.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "swapBurn mechanism + flash loans manipulated UPS price and drained PancakeSwap pair.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O093",
+    "name": "Zenterest",
+    "date": "2024-08-16",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Stale Oracle Price",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 21000,
+    "description": "On August 16, 2024, Zenterest lending protocol was exploited for approximately $21,000 when an attacker exploited severely stale oracle prices. The ZenterestPriceFeed had not been updated for 570 days, displaying MPH Token at an inflated price of 944,836,858,607,953 versus the actual 0.4677 USD, enabling excessive borrows that the attacker profited on.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-08/Zenterest_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-08/Zenterest_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 20541639,
+    "poc_tx": null,
+    "pattern": "P06",
+    "also": [
+      "P07"
+    ],
+    "mechanism": "Price feed stale for 570 days (MPH at ~9.4e14) \u2192 excessive borrows.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O094",
+    "name": "Caterpillar Coin",
+    "date": "2024-09-10",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 1400000,
+    "description": "On September 10, 2024, the CUT token on BSC was exploited via a flashloan attack that manipulated its price on PancakeSwap. The attacker used flash-loaned USDT to repeatedly add and remove liquidity, earning rewards based on inflated CUT prices, then drained the pair for approximately $1.4M with 99% slippage.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-09/Caterpillar_Coin_CUT_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-09/Caterpillar_Coin_CUT_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 42131696,
+    "poc_tx": null,
+    "pattern": "P11",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Repeated add/remove liquidity earned rewards at inflated CUT price; ~$1.4M drained.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O095",
+    "name": "FireToken",
+    "date": "2024-10-01",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 20000,
+    "description": "FireToken's transfer function automatically burned tokens sent to Uniswap pools and immediately updated reserve balances, allowing attackers to artificially inflate ETH price by reducing FireToken reserves, then repeatedly swapped FireTokens for overpriced ETH.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-10/FireToken_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-10/FireToken_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 20869374,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Auto-burn on pair transfers changed reserves, letting attacker swap FireTokens for overpriced ETH.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O096",
+    "name": "LeadBlock's Morpho Blue Market",
+    "date": "2024-10-14",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 250000,
+    "description": "Morpho Blue PAXG/USDC market October 13-14, 2024 misconfigured oracle SCALE_FACTOR to value gold at 10^12x. Attacker deposited $350 in PAXG and withdrew ~$250K via decimal mismatch (USDC 6 vs PAXG 18 decimals).",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-10/MorphoBlue_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-10/MorphoBlue_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 20956051,
+    "poc_tx": null,
+    "pattern": "P07",
+    "also": [],
+    "mechanism": "PAXG/USDC oracle SCALE_FACTOR off by 10^12 \u2192 $350 deposit withdrew ~$250K.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O097",
+    "name": "Cryptobottle",
+    "date": "2024-10-24",
+    "chain": [
+      "Polygon"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 490000,
+    "description": "Cryptobottle's swap contract was exploited by disabling balance checks after callback, allowing arbitrary swaps that manipulated NAS token price and drained $490K in USDT to the attacker's address.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P13",
+    "also": [],
+    "mechanism": "Balance checks disabled after callback allowed arbitrary swaps / NAS price manipulation.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O098",
+    "name": "Shoebill Finance",
+    "date": "2024-10-30",
+    "chain": [
+      "BOB"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1520000,
+    "description": "On October 30, 2024, Shoebill Finance on BOB Chain was exploited via an oracle misconfiguration during the integration of new solvBTC assets. The vulnerability created an exploitable condition where attackers could borrow funds with minimal collateral. The attacker transferred 19.512 wBTC and 1.597 tBTC across multiple bridges.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P07",
+    "also": [],
+    "mechanism": "Oracle misconfiguration while adding solvBTC let attacker borrow with minimal collateral.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O099",
+    "name": "BGM",
+    "date": "2024-11-10",
+    "chain": [
+      "BNB Chain"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 450000,
+    "description": "On November 10, 2024, BGM token on BNB Chain was exploited via a price manipulation attack. The contract's reliance on spot price allowed the attacker to manipulate the price oracle and extract over $450K.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Granted spot-price reliance enabled manipulation and >$450K extraction.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O100",
+    "name": "vETH",
+    "date": "2024-11-14",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 447000,
+    "description": "On November 14, 2024, vETH on Ethereum was exploited through a vulnerable price dependency mechanism. The protocol's reliance on a manipulable oracle allowed attackers to extract value.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-11/vETH_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-11/vETH_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 21184777,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Manipulable price dependency / oracle allowed value extraction (~$447K).",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O101",
+    "name": "Polter Finance",
+    "date": "2024-11-16",
+    "chain": [
+      "Fantom"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 8700000,
+    "description": "Polter Finance on Fantom exploited November 16, 2024 via flashloan oracle manipulation. Attacker borrowed ~1.4M BOO from SpookySwap, collapsing the pool and inflating BOO price. With 1 BOO valued at $1.37T by the oracle, attacker extracted massive loans.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2024-11/PolterFinance_exploit.sol",
+    "poc_local": "benchmark/dfhl_pocs/2024-11/PolterFinance_exploit.sol",
+    "poc_verified": true,
+    "poc_chain": "fantom",
+    "poc_block": 97508838,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [
+      "P10"
+    ],
+    "mechanism": "1.4M BOO flash loan collapsed SpookySwap; oracle valued BOO at $1.37T \u2192 massive loans.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O102",
+    "name": "HarryPotterObamaSonic10Inu",
+    "date": "2024-12-18",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 243000,
+    "description": "A liquidity pool attack on HarryPotterObamaSonic10Inu 2.0 token exploited price manipulation via the pool reserves. The attacker stole 84.7 ETH through manipulation of the pool's price function.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Pool reserve / price function manipulation drained 84.7 ETH.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O103",
+    "name": "Sirio Finance",
+    "date": "2025-02-01",
+    "chain": [
+      "Hedera"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 2000000,
+    "description": "Sirio Finance, the first lending protocol on Hedera, exploited for $2M on February 1, 2025 via flashloan attack. Specific technical details of the vulnerability are not publicly available.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Flash-loan oracle manipulation; public technical details limited (~$2M).",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O104",
+    "name": "BBXToken",
+    "date": "2025-03-20",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 12000,
+    "description": "BBXToken's transfer function includes a burn mechanism that transfers liquidity pool tokens to a dead address before calling sync(). An attacker exploited this to artificially manipulate PancakeSwap's pool reserves, creating an imbalance that allowed extraction of value from the pool.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2025-03/BBXToken_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2025-03/BBXToken_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 47626456,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Burn-to-dead + sync on transfers manipulated PancakeSwap reserves.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O105",
+    "name": "Vicuna Lending",
+    "date": "2025-03-27",
+    "chain": [
+      "Sonic"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 700000,
+    "description": "Vicuna Finance\u2019s S Market and Stablecoin Market were exploited through an oracle manipulation vulnerability, resulting in approximately $700K in losses. The Main Protocol market was unaffected. Following the exploit, Vicuna removed liquidity from the affected submarkets and planned to distribute the remaining assets pro rata to affected users based on their net supplied positions",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Oracle manipulation drained S Market and Stablecoin Market (~$700K).",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O106",
+    "name": "KiloEx",
+    "date": "2025-04-14",
+    "chain": [
+      "BSC",
+      "Base",
+      "Taiko"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 7500000,
+    "description": "On April 14, 2025, at 18:53 UTC, KiloEx was exploited for $7.5M via ETH/USD price oracle manipulation across Base, BSC, and opBNB. The attacker opened positions at artificially low prices and closed at real high prices without the oracle system validating feed freshness or enforcing rate limits.",
+    "source": "",
+    "returnedFunds": 6750000,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P06",
+    "also": [
+      "P12"
+    ],
+    "mechanism": "ETH/USD oracle lacked freshness and rate limits; opened low, closed high (~$7.5M).",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O107",
+    "name": "Numa",
+    "date": "2025-04-18",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 506000,
+    "description": "Numa on Arbitrum was exploited when the protocol's cNuma collateral valuation logic lacked protection against spot price manipulation. The attacker flash-minted nuBTC to artificially inflate synthetic liabilities and deflate collateral valuations.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "cNuma collateral valuation lacked spot-manipulation protection; flash-minted nuBTC distorted prices.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O108",
+    "name": "ACB",
+    "date": "2025-04-24",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 22804,
+    "description": "ACB token exploited through staking reward manipulation via spot price oracle manipulation on Binance Smart Chain. Attacker manipulated oracle prices to artificially inflate reward calculations.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P11",
+    "also": [],
+    "mechanism": "Spot-price oracle manipulation inflated staking reward calculations.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O109",
+    "name": "Loopscale",
+    "date": "2025-04-26",
+    "chain": [
+      "Solana"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 5800000,
+    "description": "Loopscale was exploited two weeks after launch when an attacker manipulated RateX PT token pricing to obtain undercollateralized loans, draining 5.7M USDC and 1,200 SOL.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P04",
+    "also": [
+      "P07"
+    ],
+    "mechanism": "Manipulated RateX PT token pricing enabled undercollateralized loans (~$5.8M).",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O110",
+    "name": "Term Finance",
+    "date": "2025-04-26",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1650000,
+    "description": "Term Finance's tETH oracle update introduced a decimal precision mismatch between oracle components. The incorrect decimal handling caused tETH to be priced incorrectly, triggering unintended liquidations of ~918 ETH as positions were force-closed at wrong prices.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P07",
+    "also": [],
+    "mechanism": "Decimal precision mismatch in tETH oracle triggered wrongful liquidations (~918 ETH).",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O111",
+    "name": "Demex",
+    "date": "2025-05-16",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 950559,
+    "description": "Demex's Nitron lending market was exploited via donation-based oracle manipulation targeting a deprecated dGLP vault. An attacker donated a small amount of fsGLP to inflate the GLP redemption rate, which Nitron's oracle accepted as accurate pricing for dGLP. The attacker then used the falsely inflated dGLP value as collateral to borrow legitimate assets.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P04",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Donation to deprecated fsGLP/dGLP vault inflated GLP rate used as collateral.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O112",
+    "name": "Dexodus Finance",
+    "date": "2025-05-26",
+    "chain": [
+      "Base"
+    ],
+    "technique": "Stale Oracle Price",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 300000,
+    "description": "On May 26, 2025, Dexodus Finance's leverage module was exploited for ~$291K via a stale Chainlink oracle report. The attacker used the valid but outdated data to enter a 100x leveraged long position at artificially low ETH price, then closed at the correct price within the same transaction. Dexodus recovered 100% of affected liquidity within 24 hours.",
+    "source": "",
+    "returnedFunds": 300000,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P06",
+    "also": [
+      "P12"
+    ],
+    "mechanism": "Stale but valid Chainlink report allowed 100\u00d7 long open/close same tx (~$291K).",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O113",
+    "name": "FixedTokenBSwap",
+    "date": "2025-06-15",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 2200,
+    "description": "FixedTokenBSwap swap contract was exploited on June 15, 2025 via attacker-supplied path parameters combined with a fake token's transferFrom bypass, circumventing the on-chain price check and allowing extraction of fixed RTV amounts per transaction.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2025-06/FixedTokenBSwap_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2025-06/FixedTokenBSwap_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 22710987,
+    "poc_tx": null,
+    "pattern": "P13",
+    "also": [],
+    "mechanism": "Attacker-supplied path + fake token transferFrom bypassed price check.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O114",
+    "name": "Peapods Finance",
+    "date": "2025-07-08",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 207000,
+    "description": "Peapods Finance's aspLONGsUSDe pod on July 8, 2025 exploited for $207K via oracle misconfiguration. Attacker manipulated the WETH/aspLONGsUSDe price to inflate collateral values. The issue was in user-created pod logic, not core contracts.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P07",
+    "also": [],
+    "mechanism": "WETH/aspLONGsUSDe price misconfigured in user-created pod \u2192 ~$207K.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O115",
+    "name": "Odin.Fun",
+    "date": "2025-08-12",
+    "chain": [
+      "ICP"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 7000000,
+    "description": "On August 12-13, 2025 Odin.Fun (Bitcoin-based memecoin launchpad on ICP) lost 58.2 BTC (~$7 million) to attackers who deposited worthless tokens (SATOSHI, ODINPEPE), used overweighted deposits and self-trading to artificially inflate token value in the protocol's internal AMM logic (which lacked external oracle validation), and drained the pool.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P09",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Worthless-token deposits + self-trading inflated internal AMM value (no external oracle).",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O116",
+    "name": "New Gold Protocol",
+    "date": "2025-09-18",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 1900000,
+    "description": "New Gold Protocol (NGP) was exploited on its launch day when the attacker exploited a flashloan-powered price oracle manipulation. The protocol relied on DEX pair reserves to calculate the NGP token price, allowing a single Uniswap pool to be manipulated. The attacker used a flash loan to distort pool balances, artifically lowering the reported price to bypass transaction limits and acquire massive amounts of tokens at unrealistic prices. Stolen assets were bridged to Ethereum through Tornado Cash.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2025-09/NGP_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2025-09/NGP_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 61515894,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Single Uniswap pair spot price flash-manipulated; transaction limits bypassed, $1.9M drained.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O117",
+    "name": "Typus Perp",
+    "date": "2025-10-15",
+    "chain": [
+      "Sui"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 3440000,
+    "description": "On October 15, 2025, Typus Finance's custom price oracle was exploited via missing assertion logic and improper access control. The attacker called update_v2 to arbitrarily set token pair prices to extreme values and drained $3.44M in SUI, USDC, xBTC, and suiETH.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P08",
+    "also": [],
+    "mechanism": "update_v2 lacked assertion/access control \u2192 attacker set arbitrary pair prices.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O118",
+    "name": "Moonwell Lending",
+    "date": "2025-11-04",
+    "chain": [
+      "Base",
+      "Optimism"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1000000,
+    "description": "On November 4, 2025, Moonwell on Base and Optimism was exploited for $1 million when the Chainlink oracle incorrectly priced wrapped restaked Ethereum (wrstETH) at ~$5.8M instead of actual value, allowing a flash loan attack to repeatedly borrow against false collateral.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2025-11/Moonwell_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2025-11/Moonwell_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "base",
+    "poc_block": 37722881,
+    "poc_tx": null,
+    "pattern": "P07",
+    "also": [],
+    "mechanism": "Chainlink wrstETH mispriced at ~$5.8M; flash-loan borrows against false collateral.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O119",
+    "name": "DRLVaultV3",
+    "date": "2025-11-10",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 100000,
+    "description": "DRLVaultV3, a USDC-WETH rebalance vault, was exploited by an attacker who manipulated the Uniswap spot price. The attacker first borrowed 14M USDC from Morpho Blue and bought WETH to spike its price, then triggered the vault's swapToWETH function to force it to buy WETH at the inflated price, and finally sold the pre-purchased WETH back into the pool to capture the profit spread. A whitehat hacker (c0ffe.babe.eth) captured the approximately $100K in USDC that should be recoverable.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2025-11/DRLVaultV3_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2025-11/DRLVaultV3_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 23769386,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [
+      "P02"
+    ],
+    "mechanism": "Uniswap spot manipulation forced vault swapToWETH to buy at inflated price.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O120",
+    "name": "FilDA",
+    "date": "2025-12-26",
+    "chain": [
+      "Elastos"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 166800,
+    "description": "An attacker manipulated token pricing used by FilDA\u2019s Glide LP price oracle on Elastos Smart Chain, allowing the attacker to exploit distorted asset valuations and drain more than 140,000 ELA and 5,800 USDC from the lending protocol. FilDA subsequently suspended its ESC deployment and announced that it would permanently shut it down",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P04",
+    "also": [],
+    "mechanism": "Glide LP price oracle manipulated on Elastos; drained ELA/USDC.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O121",
+    "name": "Makina",
+    "date": "2026-01-20",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 4200000,
+    "description": "An attacker took a $280M flashloan and used $170M to manipulate Makina's sharePrice oracle via three compounding flaws: permissionless oracle updates, synchronous Curve spot prices with no TWAP, and pre-approved Weiroll paths. Extracted ~$4.2M.",
+    "source": "",
+    "returnedFunds": 3410000,
+    "poc": "src/test/2026-01/makina_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-01/makina_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 24273361,
+    "poc_tx": null,
+    "pattern": "P08",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Permissionless oracle update + synchronous Curve spot + pre-approved Weiroll paths; $4.2M.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O122",
+    "name": "Moonwell Lending",
+    "date": "2026-02-15",
+    "chain": [
+      "Base"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1780000,
+    "description": "Moonwell Lending on Base suffered a $1.78M loss when AI-generated code misconfigured the cbETH oracle to price it at $1.12 instead of nearly $2,200, failing to multiply the exchange rate by the price feed. This enabled abnormal liquidations and borrowing.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-02/Moonwell_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-02/Moonwell_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "base",
+    "poc_block": null,
+    "poc_tx": "0x2f4ff77c77ce2a52c80fcd59a4cac4b05f4285afe1f3b92118b0a004a325953c",
+    "pattern": "P07",
+    "also": [],
+    "mechanism": "cbETH oracle missing exchange-rate multiply ($1.12 vs ~$2,200) \u2192 abnormal liquidations/borrows.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O123",
+    "name": "Velar Perps",
+    "date": "2026-02-19",
+    "chain": [
+      "Mezo"
+    ],
+    "technique": "Predictable Oracle Update",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 401000,
+    "description": "On February 19, 2026, Velar's PerpDEX on Mezo was exploited via predictable oracle price updates. Attacker manipulated BTC/MUSD perpetual pool by systematic trading patterns, flowing ~$72M volume and draining ~$401K through exploitable oracle timing.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P09",
+    "also": [
+      "P06"
+    ],
+    "mechanism": "Predictable BTC/MUSD oracle update timing exploited via systematic trading (~$401K).",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O124",
+    "name": "Blend Pools V2",
+    "date": "2026-02-22",
+    "chain": [
+      "Stellar"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 10970000,
+    "description": "On February 22, 2026, an attacker pumped Stellar's thin USTRY market from ~$1.06 to ~$106.74, inflating collateral values. Two transactions drained $10.97M (1M USDC + 61M XLM) from YieldBlox DAO's Blend V2 lending pool, exploiting the lack of liquidity checks and anomaly detection in the oracle.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P10",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Thin USTRY market pumped $1.06\u2192$106.74; lacked liquidity checks/anomaly detection ($10.97M).",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O125",
+    "name": "Ploutos Money",
+    "date": "2026-02-26",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 390000,
+    "description": "Ploutos Money oracle misconfigured to use BTC/USD feed for USDC pricing. Attacker borrowed 187 ETH by depositing only 8 USDC (~10^12x discrepancy), exploiting the misconfiguration within one block.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P07",
+    "also": [],
+    "mechanism": "BTC/USD feed used for USDC (~10^12\u00d7 discrepancy) \u2192 borrowed 187 ETH for 8 USDC.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O126",
+    "name": "Aave V3",
+    "date": "2026-03-12",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 862000,
+    "description": "Aave V3 oracle misconfiguration on March 10-12, 2026 caused ~$862K in losses. Chaos Labs' CAPO system reported wstETH at 1.1939 instead of 1.228, triggering liquidations of 34 otherwise-healthy E-Mode positions due to inconsistent snapshot configuration.",
+    "source": "",
+    "returnedFunds": 862000,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P07",
+    "also": [],
+    "mechanism": "CAPO snapshot wstETH 1.1939 vs 1.228 \u2192 liquidated 34 healthy E-Mode positions (~$862K).",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O127",
+    "name": "Cyrus Finance",
+    "date": "2026-03-22",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 5000000,
+    "description": "On March 22, 2026, Cyrus Finance on BSC was exploited through price manipulation. Attacker abused reliance on live PancakeSwap V3 spot price in withdrawal logic, with no TWAP or oracle resistance, to extract liquidity and tokens.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P02",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Live Pancake V3 spot in withdrawal logic, no TWAP; $5M drained.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O128",
+    "name": "TUR Staking",
+    "date": "2026-03-26",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 133000,
+    "description": "On March 26, 2026, the TUR staking protocol on BSC was exploited via a spot price manipulation attack. The attacker manipulated the TUR-NOBEL liquidity pool to artificially inflate the spot price, then used this inflated price to trigger oversized reward calculations in the staking contract. The attacker claimed amplified rewards through a referral account and profited approximately $133K by swapping the stolen TUR for USDT.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P11",
+    "also": [],
+    "mechanism": "Thin TUR-NOBEL pool spot inflated reward calculations via referral account (~$133K).",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O129",
+    "name": "LML/USDT staking protocol",
+    "date": "2026-03-31",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 950000,
+    "description": "On April 1, 2026, the LML/USDT staking protocol on BSC was exploited for $950K via price manipulation. Attacker purchased nearly all LML supply from PancakeSwap using 309.5M USDT, burned tokens, and manipulated TWAP to claim rewards at artificially inflated rates, causing LML to crash 99.6% to $0.1758.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P11",
+    "also": [
+      "P03"
+    ],
+    "mechanism": "Bought nearly all LML, burned tokens, manipulated TWAP, claimed inflated staking rewards.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O130",
+    "name": "WhaleBit",
+    "date": "2026-03-31",
+    "chain": [
+      "Polygon"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 10500,
+    "description": "WhaleBit's staking system was exploited through same-transaction spot price depression via flash loan, where the attacker dumped CES tokens into the Algebra pool to depress price and inflated staking redemption payouts by 14.4-15.7%.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-03/WhalebitOracleManipulation_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-03/WhalebitOracleManipulation_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "polygon",
+    "poc_block": 84938871,
+    "poc_tx": null,
+    "pattern": "P11",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Same-tx flash dump of CES into Algebra pool depressed spot, inflating staking redemption payouts.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O131",
+    "name": "Silo V2",
+    "date": "2026-04-03",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 359000,
+    "description": "Silo's soUSDC vault was exploited through an immutable oracle that priced wstUSR at 1.133 while market price had collapsed to 0.12, combined with accounting flaws that didn't mint shares for external deposits, allowing attackers to inflate redemption payouts.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P07",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "Immutable oracle priced wstUSR at 1.133 vs market 0.12 + missing share-mint accounting.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O132",
+    "name": "Denaria vAMM",
+    "date": "2026-04-05",
+    "chain": [
+      "Linea"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 165618,
+    "description": "Denaria's perpetual exchange was exploited through virtual AMM manipulation where an attacker used a flash loan to provide one-sided liquidity, skew the price ratio, and execute oversized trades that inflated PnL calculations without any manipulation guard.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-04/PerpPair_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-04/PerpPair_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "linea",
+    "poc_block": 30067820,
+    "poc_tx": null,
+    "pattern": "P09",
+    "also": [
+      "P12"
+    ],
+    "mechanism": "Flash-loan one-sided liquidity skewed vAMM ratio, oversized PnL without manipulation guard.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O133",
+    "name": "Rhea Lend",
+    "date": "2026-04-16",
+    "chain": [
+      "Near"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 18400000,
+    "description": "On April 16, 2026, Rhea Lend on NEAR was exploited via chained swap path that defeated margin module's slippage protection. Attacker spent April 13-15 deploying fake token contracts and eight Ref Finance pools, then executed complex swap reusing intermediate assets to drain reserves. Oracle accepted attacker-created pool prices as legitimate.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Attacker deployed fake tokens + 8 Ref pools; oracle accepted attacker-created pool prices.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O134",
+    "name": "Singularity Finance",
+    "date": "2026-04-27",
+    "chain": [
+      "Base"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 413000,
+    "description": "Singularity Finance on Base exploited for $413K in April 2026 via misconfigured oracle price validation. Attacker manipulated DEX pairs to inflate collateral values.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-04/SingularityDynaVault_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-04/SingularityDynaVault_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "base",
+    "poc_block": 45183966,
+    "poc_tx": null,
+    "pattern": "P07",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Misconfigured oracle price validation let DEX pair manipulation inflate collateral.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O135",
+    "name": "Sharwa.Finance",
+    "date": "2026-05-01",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 32850,
+    "description": "Sharwa.Finance lost $32.85K on May 1, 2026 on Arbitrum via oracle price manipulation. Attack leveraged incorrect oracle price data to extract value from the protocol.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-05/SharwaMarginTrading_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-05/SharwaMarginTrading_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "arbitrum",
+    "poc_block": 458233155,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Incorrect oracle price data exploited to extract value (~$32.85K).",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O136",
+    "name": "BoostHook",
+    "date": "2026-05-12",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 187000,
+    "description": "BoostHook was exploited via a flash loan attack that manipulated the ETH/PERP Uniswap v4 pool price. An attacker used a 120 WETH Morpho flash loan to temporarily push the pool price upward, opened nine leveraged long positions at the inflated price through BoostHook.openLong(), then reversed the price move. The protocol's hard-capped MAX_LIQS_PER_BLOCK limit prevented liquidation of all toxic positions, leaving four 8 ETH-debt positions open and causing significant bad debt.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P12",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "UniV4 ETH/PERP pool manipulated; leveraged longs opened then reversed; MAX_LIQS_PER_BLOCK left bad debt.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O137",
+    "name": "IEXCBP",
+    "date": "2026-05-12",
+    "chain": [
+      "BNB Chain"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 97000,
+    "description": "IEXCBP's reward withdrawal logic valued USD-denominated rewards using Pancake's live spot price quotes. An attacker flash-loaned WBNB and USDT, posted WBNB as collateral on Venus to borrow larger USDT amounts, then recycled capital through helper accounts interacting with IEXCBP. Each attacker-driven IEX token sale affected subsequent accounts' payout calculations, allowing complete reward pool draining through Pancake spot price manipulation.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P11",
+    "also": [],
+    "mechanism": "Pancake live spot used to value USD rewards; recycled flash capital via helper accounts drained rewards.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O138",
+    "name": "SEA Token",
+    "date": "2026-05-17",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 153000,
+    "description": "Suspicious attack on Arbitrum drained ~$153K from SEA token interactions; suspected price oracle or liquidity manipulation but mechanism unconfirmed pending technical analysis.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-05/SEAToken_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-05/SEAToken_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "arbitrum",
+    "poc_block": null,
+    "poc_tx": "0x001cb16e17c4c5a5c4d02423c9e9b2f2b11ab6b2a1baf2ba53b8fcaf06167716",
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Suspected price/liquidity manipulation on Arbitrum (~$153K; mechanism partly unconfirmed).",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O139",
+    "name": "ElevateFi",
+    "date": "2026-05-19",
+    "chain": [
+      "Polygon"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 16000,
+    "description": "An attacker manipulated the EFI/DAI Uniswap V2 pair's spot price mid-transaction using flash-loan-funded buying pressure, then exploited ElevateFi's staking vault which relied on raw pair reserves without any time-weighted or external oracle guard. By inflating EFI's spot price during staking, the attacker received disproportionate staking positions: creating $2.5M recorded staking principal for only 713.5 EFI of actual principal, repeated 100 times.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-05/ElevateFi_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-05/ElevateFi_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "polygon",
+    "poc_block": 87132216,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [
+      "P11"
+    ],
+    "mechanism": "Uniswap V2 spot pump made staking record $2.5M principal for 713 EFI, repeated 100\u00d7.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O140",
+    "name": "AROS",
+    "date": "2026-05-31",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 295000,
+    "description": "Suspicious attack on BSC drained ~$295.3K USDT from AROS/USDT PancakeSwap; suspected contract logic flaw or price oracle manipulation but mechanism unconfirmed pending technical analysis.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-05/AROS_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-05/AROS_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": null,
+    "poc_tx": "0xe89fe640ec5241edfca7d8dcae77a0a4270dee15e4bbd043fc60e393aabf41e1",
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Suspected oracle/liquidity manipulation drained AROS/USDT PancakeSwap pair (~$295K).",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O141",
+    "name": "JB",
+    "date": "2026-06-19",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 50000,
+    "description": "JB token gateway contract on BNB Chain was drained of 49,958 USDT on June 18-19, 2026. Attacker flash-borrowed WBNB, borrowed 70M USDT from Venus as collateral, and exploited poolTransferToDeadAndSync/tradeRouterBurnPool/poolRewardTransfer functions that sync the PancakeSwap pair after each manipulation, allowing repeated arbitrage of skewed reserves until USDT released exceeded costs. Venus loan was repaid in the same transaction.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-06/JB_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-06/JB_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 104980466,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Burn/sync helpers repeatedly skewed Pancake reserves; arbitraged USDT out (~$50K).",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O142",
+    "name": "DLMC",
+    "date": "2026-06-24",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Token",
+    "amount_usd": 222600,
+    "description": "DLMC on BSC was exploited via flash loan price manipulation. The attacker used a flash loan to manipulate the protocol's internal token price, allowing redemption of referral rewards at an inflated rate. Referral rewards were minted and immediately sellable, providing efficient value extraction without holding positions.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-06/DLMC_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-06/DLMC_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 106091606,
+    "poc_tx": null,
+    "pattern": "P11",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Flash-loan price manipulation inflated referral rewards redeemed at inflated rate.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O143",
+    "name": "Edel",
+    "date": "2026-06-30",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 403000,
+    "description": "On June 30, 2026, Edel Finance's xStock lending protocol was exploited via flash loan-enabled oracle manipulation. The attacker manipulated the wGOOGLx (tokenized Google shares) exchange rate, inflating collateral value by ~7,700% due to a missing price oracle fallback, allowing extraction of $403K in bad debt.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-07/edel-xstock_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-07/edel-xstock_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 25434061,
+    "poc_tx": null,
+    "pattern": "P07",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "wGOOGLx exchange rate / missing oracle fallback inflated xStock collateral ~7,700%.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O144",
+    "name": "Bonzo Lend",
+    "date": "2026-07-11",
+    "chain": [
+      "Hedera"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 9050000,
+    "description": "On July 11, 2026 at 00:51 UTC, an attacker deposited 250 SAUCE tokens (~$5 worth) as collateral on Bonzo Lend on Hedera. Attacker pushed a fabricated SAUCE price into Supra's oracle inflated by ~12 orders of magnitude, then borrowed 6.63M USDC and 34.5M WHBAR. Bonzo's TVL fell 77%; Hedera's network TVL dropped 40% within 24 hours.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P10",
+    "also": [
+      "P08"
+    ],
+    "mechanism": "250 SAUCE (~$5) collateral; fabricated Supra price inflated 12 orders \u2192 borrowed 6.63M USDC + WHBAR.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O145",
+    "name": "Cascade Liquidity Strategy",
+    "date": "2026-07-15",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1340000,
+    "description": "On July 15, 2026, Cascade Liquidity Strategy's perpetuals vault suffered a $1.34 million USDC drain through oracle price feed manipulation affecting deposit/withdrawal logic.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [
+      "P12"
+    ],
+    "mechanism": "Oracle price feed manipulation affected perp vault deposit/withdraw logic (~$1.34M).",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O146",
+    "name": "42DAO",
+    "date": "2026-07-21",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 912000,
+    "description": "42DAO's Balance Coin collapsed from $1 to $0.0012 on July 22, 2026 when attacker fed a fake low BTCB price to the oracle via the Spotter module. The oracle lacked drawdown limits and price floors, triggering liquidations of BTCB vaults at far-below-market prices.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P07",
+    "also": [
+      "P06"
+    ],
+    "mechanism": "Spotter accepted fake low BTCB price; no drawdown limits/floors triggered healthy vault liquidations.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O147",
+    "name": "Solido Cash",
+    "date": "2026-07-23",
+    "chain": [
+      "Supra"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 900000,
+    "description": "On July 23, 2026, Solido Cash's CDP suffered an oracle attack when the SOLID price feed went stale and fell back to near-par CASH valuation (0.99919999) while SOLID was trading at 22.2 SUPRA per unit. An attacker looped acquire-collateral, mint-CASH, sell-CASH twice across 18:21 UTC and 21:12 UTC transactions, minting 809,052 CASH of unbacked debt and selling it for 293.7M SUPRA.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P06",
+    "also": [],
+    "mechanism": "Stale SOLID feed fell back to ~par 0.999 vs 22.2 SUPRA \u2192 minted unbacked CASH.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O148",
+    "name": "LOOPSDAO",
+    "date": "2026-08-02",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Liquidity Pool",
+    "amount_usd": 693500,
+    "description": "On August 2, 2026, LpdFi (LOOPSDAO's lending product on BNB Chain) was drained of ~$690K when an attacker flash-borrowed USDC and manipulated the PancakeSwap LPD/USDC pair price via donate-and-sync. The inflated price was used to compute interest owed, which the protocol paid by burning its own LP position and forwarding 99% of the USDC proceeds to the attacker.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [
+      "P11"
+    ],
+    "mechanism": "Donate-and-sync inflated Pancake LPD/USDC price, raising interest owed paid by burning LP.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O149",
+    "name": "MOKE",
+    "date": "2026-08-02",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "Liquidity Pool",
+    "amount_usd": 907000,
+    "description": "MOKE token on BNB Chain suffered a $907K exploit in early August 2026 via suspected liquidity pool manipulation, detected by TenArmor. The exact attack vector remains unconfirmed.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-10/MOKE_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-10/MOKE_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 113652608,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [],
+    "mechanism": "Suspected liquidity-pool manipulation (~$907K); reproduction uses Moolah/Venus flash loans.",
+    "flash_loan": "poc_evidence"
+  },
+  {
+    "id": "O150",
+    "name": "Bodega Market",
+    "date": "2026-08-14",
+    "chain": [
+      "Cardano"
+    ],
+    "technique": "Unknown",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 3600,
+    "description": "An attacker exploited a vulnerability in Bodega Market\u2019s prediction-market contracts to drain rewards and market seed funds. The team associated the exploit with a transaction involving an M-EVIL_ORACLE token, but has not yet disclosed the underlying vulnerability or explained how that token enabled the drain. Because the exploit mechanism remains under investigation, the precise root cause is not yet confirmed",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P13",
+    "also": [],
+    "mechanism": "Unknown root cause involving M-EVIL_ORACLE token; mechanism undisclosed ($3.6K).",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O151",
+    "name": "Fox Market",
+    "date": "2026-08-15",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 120000,
+    "description": "On August 15, 2026 Fox Market was exploited through its FoxLpBondsPool.stake() bond minting path. The contract read the FOX spot price from the PancakeSwap V2 FOX/USDT pool before allowing the same transaction to move that pool. The attacker used flash liquidity to buy almost all FOX from the pool, while the mint calculation continued using the pre-swap price snapshot, resulting in approximately 88.66M sFOX and 91.3M FOX of reported issuance. The attacker then sold an immediately unlocked ~2.66M FOX referral allocation into the USDT-heavy pool, repaid the flash liquidity, and retained approximately $120K in realized profit",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P01",
+    "also": [
+      "P13"
+    ],
+    "mechanism": "FOX spot snapshot read before same-tx pool move; bond minted at stale pre-swap price.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O152",
+    "name": "Arrakis V1",
+    "date": "2026-08-23",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 7100,
+    "description": "The attacker flash-loaned 1,800 WETH and swapped approximately 145 WETH for ENS to manipulate the ENS/WETH Uniswap V3 pool\u2019s instantaneous spot price. The Arrakis V1 vault used pool.slot0() to value its Uniswap V3 position during mint() and burn() without a TWAP or price-deviation guard. The attacker minted vault shares while the price was distorted, restored the pool price, then burned the shares for a more valuable token mix, resulting in approximately 2.94 WETH profit",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-08/ArrakisGUNI_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-08/ArrakisGUNI_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 25817965,
+    "poc_tx": null,
+    "pattern": "P02",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "Vault valued V3 position via slot0 during mint/burn, no TWAP; 2.94 WETH profit.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O153",
+    "name": "Moonwell Lending",
+    "date": "2026-08-27",
+    "chain": [
+      "Base"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 8700000,
+    "description": "The attacker manipulated the spot price of the relatively illiquid MAMO token, increasing the collateral value recognized by Moonwell. The attacker used the inflated MAMO collateral to borrow liquid assets including cbBTC, ETH/WETH, USDC, and wstETH, leaving the lending markets with undercollateralized positions",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P10",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Illiquid MAMO spot inflated; borrowed cbBTC/ETH/USDC/wstETH (~$8.7M).",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O154",
+    "name": "Virtue",
+    "date": "2026-08-28",
+    "chain": [
+      "Iota"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 894500,
+    "description": "An attacker exploited Switchboard\u2019s IOTA guardian-attestation design to replace the signing keys of all 14 production oracles and submit arbitrary IOTA prices. The attacker first inflated IOTA to $10M, allowing 4.94M unbacked VUSD to be minted against 1.027 IOTA, then crashed the reported price to trigger liquidations of healthy positions. By pre-positioning the freshly minted VUSD in Virtue\u2019s Stability Pool, the attacker captured 16.72M IOTA-equivalent of collateral from the manipulated liquidations",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P08",
+    "also": [],
+    "mechanism": "Replaced Switchboard guardian keys (all 14), set arbitrary IOTA price; minted VUSD + liquidated.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O155",
+    "name": "Full Sail",
+    "date": "2026-08-29",
+    "chain": [
+      "Sui"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": null,
+    "description": "Full Sail\u2019s automated vaults suffered losses following abnormal or compromised Switchboard oracle data on Sui. Full Sail uses Switchboard as an external oracle and has safeguards intended to cross-check oracle prices against on-chain pool prices, but it has not yet disclosed how the compromised feed bypassed or interacted with those protections",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P08",
+    "also": [],
+    "mechanism": "Compromised Switchboard oracle data on Sui bypassed cross-check safeguards.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O156",
+    "name": "Weft V2",
+    "date": "2026-08-30",
+    "chain": [
+      "Radix"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 47200,
+    "description": "Weft V2 accepted HUG as collateral using a severely incorrect live oracle valuation. HUG traded around 0.000131 XRD, but Weft\u2019s Default PriceFeed valued it at 1,330.41 XRD at the time of the borrow, roughly 10 million times its actual value. The attacker bought 539,703.17 HUG for 70.6 XRD and introduced it through the flash_remove_collateral / flash_add_collateral path, which remained enabled despite normal HUG collateral additions having been disabled. Weft valued the HUG at approximately 718M XRD and allowed the attacker to borrow 47.28M LSULP and 13.1005M XRD",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P07",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "Default PriceFeed valued HUG ~10M\u00d7 high; re-enabled instant collateral path let attacker borrow.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O157",
+    "name": "Float Protocol",
+    "date": "2026-08-31",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 28000,
+    "description": "The attacker used flash-loan-funded swaps to manipulate the Uniswap V3 pool\u2019s slot0 spot price consumed by Float\u2019s Hypervisor contracts. This distorted currentTick() / getTotalAmounts() and consequently the valuation of LP shares, allowing the attacker to repeatedly deposit and withdraw at manipulated share values and extract 10.71 ETH",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-08/FloatProtocol_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-08/FloatProtocol_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 25874401,
+    "poc_tx": null,
+    "pattern": "P02",
+    "also": [
+      "P04"
+    ],
+    "mechanism": "Uniswap V3 slot0 manipulated; hypervisor currentTick()/getTotalAmounts() mispriced shares.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O158",
+    "name": "Secured Finance Lending",
+    "date": "2026-09-05",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 104000,
+    "description": "Attackers manipulated the market-unit price used to value lending positions by self-trading both sides of Secured Finance\u2019s order book. getMarketUnitPrice() derived its price from blockTotalAmount / blockTotalFutureValue for orders filled in the current block, allowing attacker-controlled trades to push the reported price near par. The resulting inflated lend position was accepted as collateral, enabling assets to be withdrawn from the lending pool. A block-reliability check did not prevent manipulation performed atomically with flash-loaned liquidity",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-09/SecuredFi_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-09/SecuredFi_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 25914191,
+    "poc_tx": null,
+    "pattern": "P09",
+    "also": [
+      "P13"
+    ],
+    "mechanism": "getMarketUnitPrice from same-block order fills self-traded on both sides to inflate collateral.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O159",
+    "name": "BeatXswap",
+    "date": "2026-09-09",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 77512,
+    "description": "BeatXswap\u2019s LiquidityVestingConvert contract used the live V3 pool slot0() price as its sole BTX pricing source, without a TWAP, deviation limit, or manipulation check. The attacker flash-borrowed BTX, dumped it into the BTX/USDT V3 pool to sharply reduce sqrtPriceX96, then deposited 10,000 USDT and 2,000 USDT into the vulnerable contracts. The manipulated quote caused the contracts to contribute an excessive amount of their own BTX when minting LP positions, allowing the attacker to extract the BTX before reversing the swaps and repaying the flash loans",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-09/BeatXswap_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-09/BeatXswap_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 120873719,
+    "poc_tx": null,
+    "pattern": "P02",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "V3 slot0 sole BTX price; flash dump manipulated LP mint contributions, drained BTX.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O160",
+    "name": "Flamincome",
+    "date": "2026-09-16",
+    "chain": [
+      "Ethereum"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 595000,
+    "description": "Flamincome\u2019s VaultYUSDT strategy valued its Convex-staked Curve USDP LP position using the strategy\u2019s BaseRewardPool.balanceOf() multiplied by Curve\u2019s spot get_virtual_price(). The attacker used approximately $18M USDT of Morpho flash liquidity to acquire USDP and imbalance-mint USDP metapool LP, then permissionlessly staked LP for the strategy through Convex. This temporarily increased the strategy\u2019s reported holdings/NAV. VaultYUSDT immediately incorporated the manipulated valuation into its share price, allowing the attacker to redeem shares at an inflated value and force the strategy to withdraw real aUSDT liquidity from Aave",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-09/Flamincome_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-09/Flamincome_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "mainnet",
+    "poc_block": 25990442,
+    "poc_tx": null,
+    "pattern": "P04",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Strategy NAV = Convex-staked Curve LP balanceOf \u00d7 spot virtual price; donation/stake inflated share price.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O161",
+    "name": "Nostra Money Market",
+    "date": "2026-09-17",
+    "chain": [
+      "Starknet"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 3500000,
+    "description": "An attacker manipulated the price of NSTR in an illiquid onchain market, causing the manipulated price to enter NSTR\u2019s Pragma oracle response. The attacker then used NSTR at the inflated valuation as collateral in Nostra\u2019s money market to borrow approximately $3.5M of other assets. Pragma says NSTR had limited liquidity and source coverage, the affected oracle response had only two contributing sources, and the manipulated input reflected an onchain pool price rather than a decimals or median-calculation error. Nostra paused its money market following the incident",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P10",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Illiquid NSTR spot reached Pragma oracle (2 sources), inflated collateral \u2192 borrowed $3.5M.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O162",
+    "name": "Papertrade",
+    "date": "2026-10-10",
+    "chain": [
+      "Hyperliquid L1"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1280000,
+    "description": "Papertrade, a perpetual trading protocol on HyperEVM, reportedly suffered an oracle manipulation attack shortly after launch. The attacker manipulated Hyperliquid\u2019s ETH order-book midpoint through external trades while opening and closing highly leveraged synthetic positions on Papertrade. Because the protocol used the instantaneous BBO midpoint without TWAP, deviation limits, or independent price validation, manipulated prices were accepted for execution and PnL settlement, transferring approximately $1.28M from the Martingaler LP",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P09",
+    "also": [
+      "P12"
+    ],
+    "mechanism": "Hyperliquid order-book BBO midpoint without TWAP/deviation settled leveraged PnL; $1.28M.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O163",
+    "name": "Hegic",
+    "date": "2026-11-17",
+    "chain": [
+      "Arbitrum"
+    ],
+    "technique": "Oracle Misconfiguration",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 1000000,
+    "description": "An attacker exploited incorrect prices supplied by Hegic's off-chain pricing module on November 17, 2026, to purchase mispriced ETH put options with a profit zone below $1,600. The malicious positions generated more than $1M in payouts from the operational pool, while some options remained active. Hegic suspended options trading, reported no smart-contract vulnerabilities, and committed to fully compensating affected Stake & Cover participants",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P09",
+    "also": [
+      "P07"
+    ],
+    "mechanism": "Off-chain pricing module supplied wrong prices \u2192 mispriced ETH puts paid >$1M.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O164",
+    "name": "Astroport",
+    "date": "2026-12-08",
+    "chain": [
+      "Terra2"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 6850,
+    "description": "On December 8, 2026, two Astroport concentrated-liquidity pools on Terra experienced an exploit involving their internal price oracles. A series of deposits and withdrawals introduced artificial price observations that were later incorporated into the pools' oracle calculations, causing liquidity to be repositioned around inaccurate valuations. Subsequent trades resulted in approximately $6,850 in reported liquidity-provider losses. Astroport upgraded its 166 Terra concentrated-liquidity pools on December 9 and announced plans to compensate affected liquidity providers",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P03",
+    "also": [],
+    "mechanism": "Deposits/withdrawals injected artificial price observations into CL pool oracle; LP losses.",
+    "flash_loan": "unconfirmed"
+  },
+  {
+    "id": "O165",
+    "name": "Hylo Protocol",
+    "date": "2026-12-11",
+    "chain": [
+      "Solana"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 5190000,
+    "description": "On December 11, 2026, Hylo experienced an exploit on Solana involving a discrepancy between the live hyloSOL exchange rate and the rate periodically stored by the protocol. The attacker manipulated the underlying staking pool's exchange rate by approximately 13%, then executed eleven flash-loan-funded selling rounds over about 12 seconds to exchange hyloSOL at inflated valuations. The resulting rebalancing losses caused approximately 9.86 million hyUSD to be burned from the Earn Pool, with Hylo estimating approximately $5.19 million in net attacker proceeds. The protocol activated its emergency pause mechanism and began tracing the funds with security firms.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": null,
+    "poc_local": null,
+    "poc_verified": false,
+    "pattern": "P04",
+    "also": [
+      "P01"
+    ],
+    "mechanism": "Live vs stored hyloSOL exchange-rate discrepancy (~13%) exploited across 11 flash-loan rounds.",
+    "flash_loan": "explicit"
+  },
+  {
+    "id": "O166",
+    "name": "YYDS",
+    "date": "2026-12-15",
+    "chain": [
+      "BSC"
+    ],
+    "technique": "Spot Price Manipulation",
+    "targetType": "DeFi Protocol",
+    "amount_usd": 69121.66,
+    "description": "On December 15, 2026, a trading proxy associated with the YYDS token on BNB Chain was exploited through manipulation of the YYDS/USDT spot price. The proxy executed opposing trades using assets held by an authorized Gnosis Safe, with trade amounts calculated from the liquidity pool's current reserves without an independent reference-price check. Using a flash loan, the attacker repeatedly traded through the proxy, altered the pool price through direct swaps, and subsequently executed additional proxy trades at distorted valuations. The transaction resulted in approximately $69,100 in extracted USDT.",
+    "source": "",
+    "returnedFunds": null,
+    "poc": "src/test/2026-12/YYDS_exp.sol",
+    "poc_local": "benchmark/dfhl_pocs/2026-12/YYDS_exp.sol",
+    "poc_verified": true,
+    "poc_chain": "bsc",
+    "poc_block": 139464517,
+    "poc_tx": null,
+    "pattern": "P01",
+    "also": [
+      "P13"
+    ],
+    "mechanism": "Proxy traded from pool reserves with no reference price; flash loan skewed YYDS/USDT.",
+    "flash_loan": "explicit"
+  }
+]
