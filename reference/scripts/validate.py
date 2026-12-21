@@ -6,7 +6,8 @@ Checks:
     in both oracle_cases.json and oracle_cases_tagged.json
   * every case has date/name/description, a valid primary pattern, non-empty
     mechanism note, and valid cross-tags
-  * all 13 pattern cards exist in ../blind/patterns and contain substantive content
+  * all 13 pattern cards exist in ../blind/patterns and contain substantive content,
+    along with the flash-loan execution lens and live protocol-discovery guide
   * cases/index.md and cases/case-notes.md cover all 166 IDs and mechanism notes
   * every local markdown link resolves
   * blind audit package (../blind/AGENTS.md + ../blind/patterns/) is free of case IDs,
@@ -146,6 +147,13 @@ def main():
     lens = load_blind("patterns/flash-loan-execution.md")
     if len(lens.strip()) < 1000:
         err("patterns/flash-loan-execution.md missing or too short")
+    discovery = load_blind("patterns/protocol-discovery.md")
+    if len(discovery.strip()) < 1000:
+        err("patterns/protocol-discovery.md missing or too short")
+    elif ("api.llama.fi/protocols" not in discovery
+          or "DefiLlama" not in discovery or "hacks" not in discovery):
+        err("patterns/protocol-discovery.md missing live DefiLlama discovery / "
+            "historical-data exclusion instructions")
     if not os.path.exists(os.path.join(BLIND_ROOT, "patterns/README.md")):
         err("missing patterns/README.md")
 
@@ -170,6 +178,8 @@ def main():
     agents = load_blind("AGENTS.md")
     if "Flash-loan lens" not in agents or "flash-loan-execution.md" not in agents:
         err("AGENTS.md missing flash-loan lens or execution-lens reference")
+    if "protocol-discovery.md" not in agents:
+        err("AGENTS.md missing live protocol-discovery guide reference")
 
     # ---------------------------------------------------------- blind package leakage
     blind_files = list_blind_files(BLIND_ROOT)
@@ -398,7 +408,7 @@ def main():
           f" (sum={sum(counts.values())})")
     print(f"flash-loan evidence: {n_exp} explicit + {n_poc} poc_evidence = "
           f"{n_exp + n_poc} direct, {n_unc} unconfirmed; benchmark direct={n_mfl}/{len(manifest)}")
-    print(f"pattern cards: {len(PATTERNS)} + flash-loan execution lens; "
+    print(f"pattern cards: {len(PATTERNS)} + flash-loan execution lens + discovery guide; "
           f"markdown links checked: {link_count}")
     print(f"blind package: {len(blind_files)} files; leakage checks: {blind_status}")
     print(f"manifest: {len(manifest)} curated PoCs; fork_block={n_block}; "

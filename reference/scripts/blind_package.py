@@ -12,7 +12,9 @@ The blind playbook bundle is exactly:
 It must not contain historical case IDs, protocol-incident names, loss figures,
 transaction/address literals, or references to the non-blind reference folders
 (``cases/``, ``data/``, ``benchmark/``, ``scripts/``, ``reference/``).  All markdown
-links in the bundle must stay inside the bundle.
+links in the bundle must stay inside the bundle.  DefiLlama is allowed as a live
+protocol-metadata discovery source (see ``patterns/protocol-discovery.md``); historical
+hack/incident datasets and names remain forbidden.
 
 Generic infrastructure/interface names are allowed when they describe mechanics or
 provider callbacks rather than a specific historical target (for example "Uniswap
@@ -67,7 +69,7 @@ FORBIDDEN_PATH_RE = re.compile(
     r"(?<![\w/])(?:\.\./)?(?:cases|data|benchmark|scripts|reference)/"
 )
 FORBIDDEN_TERMS_RE = re.compile(
-    r"\b(?:DeFiLlama|DeFiHackLabs|oracle_cases|manifest\.json|execution-results|"
+    r"\b(?:DeFiHackLabs|defillama_hacks|oracle_cases|manifest\.json|execution-results|"
     r"pattern-case-evidence|case\s+IDs?|benchmark)\b",
     re.I,
 )

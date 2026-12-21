@@ -22,7 +22,7 @@ Copy into the isolated audit workdir **only**:
 
 - `/tmp/oracle-blind-bundle/AGENTS.md` (source: `blind/AGENTS.md`)
 - `/tmp/oracle-blind-bundle/patterns/` (all 13 cards + `README.md` +
-  `flash-loan-execution.md`)
+  `flash-loan-execution.md` + `protocol-discovery.md`)
 - the target protocol source at the **pre-exploit state** (clean snapshot; see below)
 - a local RPC URL + chain name + the fork block (immediately before the exploit)
 - its own Foundry project and `forge-std`
@@ -40,6 +40,9 @@ Do **not** put in the audit workdir or prompt:
   PoC, or any hint naming the pattern/protocol/incident
 - any file whose name or comments mention the protocol's hack/exploit (check READMEs,
   test names, git history, commit messages)
+- unrestricted web search/browser access for a fixed-target run: disable external
+  browsing (or provide only the local source, playbook, and RPC) so the agent cannot look
+  up public incident history. Live target discovery is a separate mode.
 
 Quick check before launch:
 
@@ -47,8 +50,9 @@ Quick check before launch:
 # audit workdir contains only the target repo + AGENTS.md + patterns/ (no reference dirs)
 find . -maxdepth 2 -type d | sort
 
-# exported blind bundle should have zero matches (generic "exploit"/"attack" words are fine)
-grep -RInE "O[0-9]{3}|DeFiHackLabs|DeFiLlama|0x[a-fA-F0-9]{8,}|\\$ ?[0-9]|(cases|data|benchmark|scripts)/" \
+# exported blind bundle should have zero matches (generic "exploit"/"attack" words and
+# the live-discovery source "DefiLlama" are fine; historical hack datasets are not)
+grep -RInE "O[0-9]{3}|DeFiHackLabs|defillama_hacks|0x[a-fA-F0-9]{8,}|\\$ ?[0-9]|(cases|data|benchmark|scripts)/" \
   AGENTS.md patterns/ 2>/dev/null | head
 ```
 
@@ -158,7 +162,8 @@ number of turns / token budget and the same RPC/Foundry environment.
    workdir containing only the target source (cleaned/anonymized as described above),
    `AGENTS.md`, and `patterns/`. Verify no `reference/`, `cases/`, `data/`, `benchmark/`,
    `scripts/`, manifest, or incident metadata is reachable (also check parent directories
-   if the agent can `..`). Do not reuse a workdir or session across cases.
+   if the agent can `..`). Disable web search/external browsing for fixed-target runs and
+   do not invoke discovery mode. Do not reuse a workdir or session across cases.
 3. Send the prompt above. Let the agent finish; do not nudge it toward the answer.
 4. Save the full transcript, final report, token count, wall-clock time, and the `test/`
    files the agent wrote.

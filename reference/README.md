@@ -10,7 +10,8 @@ A ready-to-use audit playbook and knowledge base built from **166 real DeFi
 oracle-manipulation incidents** (DeFiLlama hack history, cross-checked against
 DeFiHackLabs reproductions). Point an AI agent at a protocol's pre-exploit code with
 `blind/AGENTS.md` in its context; the agent gets a structured procedure, 13 attack-pattern
-cards, and real attack economics — instead of a generic "find a flaw" prompt.
+cards, a flash-loan lens, a live target-discovery guide, and real attack economics —
+instead of a generic "find a flaw" prompt.
 
 Run the commands in this README from the `reference/` directory (the scripts
 locate `../blind/` automatically).
@@ -39,6 +40,12 @@ locate `../blind/` automatically).
   and the execution lens (`../blind/patterns/flash-loan-execution.md`) focus the agent on
   atomic borrow → distort → extract → repay exploits, with provider/callback repayment
   rules and PoC skeletons.
+- **Live target discovery.** When explicitly asked to find protocols to audit,
+  `../blind/patterns/protocol-discovery.md` defines how to search current DefiLlama
+  protocol metadata, verify canonical source, triage price paths, and rank candidates by
+  code-based confidence. It requires web/HTTP and source access, forbids historical
+  exploit/incident data during discovery, and is **not** for fixed-target benchmark runs
+  (disable web search there).
 - **Measurable and memorization-resistant.** `benchmark/` ships a manifest of 82
   incidents with DeFiHackLabs reproductions and pre-exploit fork parameters, plus a
   scoring protocol, held-out splits, and an unseen/anonymized evaluation protocol. A
@@ -57,6 +64,7 @@ project root (this repository)
 │   └── patterns/             # mechanism cards, no case evidence
 │       ├── README.md             # card index + priority order
 │       ├── flash-loan-execution.md  # providers, callbacks, fee math, PoC skeletons
+│       ├── protocol-discovery.md    # live DefiLlama target search + triage ranking
 │       ├── P01-amm-spot-price.md
 │       ├── P02-concentrated-liquidity-slot0.md
 │       ├── P03-twap-flaws.md
@@ -123,9 +131,11 @@ project root (this repository)
    What `blind/AGENTS.md` instructs the agent to do: audit the given source read-only,
    trace price sources to value-moving consumers, quantify attack cost/profit, optionally
    create PoC tests under `test/` or a scratch folder, and run them only against a local
-   fork. It tells the agent not to modify protocol contracts and not to send mainnet
-   transactions. It is a playbook, not a tool-permission grant; actual filesystem,
-   network, and RPC permissions are enforced by whatever agent harness runs it.
+   fork. When explicitly asked to find targets, it can use live discovery mode to rank
+   current DefiLlama protocols by code-based confidence. It tells the agent not to modify
+   protocol contracts and not to send mainnet transactions. It is a playbook, not a
+   tool-permission grant; actual filesystem, network, and RPC permissions are enforced by
+   whatever agent harness runs it.
 2. Ensure the target repo is at the pre-exploit state and has its own build/test setup.
 3. Prompt the agent:
 
@@ -152,6 +162,23 @@ Prioritize P01/P02/P04/P05/P09/P11/P12/P13; treat P06/P07/P08 as usually free-mo
 rather than flash-loan bugs. The data-backed priority list is
 [`cases/flash-loan-cases.md`](cases/flash-loan-cases.md) (101/166 direct evidence), but
 never place `cases/` in a blind audit workspace.
+
+### If you want the agent to find live targets
+
+Use the same blind bundle (it now includes `patterns/protocol-discovery.md`) with an agent
+harness that has **web search / HTTP fetch**. Prompt:
+
+> Use live target discovery mode. Search current DefiLlama protocol metadata for protocols
+> on `<CHAINS>` in categories such as `<CATEGORIES>` with TVL above `<THRESHOLD>`.
+> Inspect their verified source code and rank the top `<N>` protocols by your confidence
+> that each has an oracle-manipulation flaw, based on `AGENTS.md` and `patterns/`. Follow
+> `patterns/protocol-discovery.md` exactly. Do not use historical hack/exploit/incident
+> pages or fields; reason only from current code and live state. Report the discovery
+> snapshot, candidate table, concrete code evidence, and unknowns.
+
+The agent will need a web/HTTP tool plus access to official source or a verified explorer.
+Markdown cannot grant those permissions. Live discovery is for real target selection; for
+held-out benchmark runs disable web search and provide the fixed target source instead.
 
 ## Rebuilding the data
 

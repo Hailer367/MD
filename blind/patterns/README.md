@@ -1,8 +1,9 @@
 # Pattern Cards — Oracle Manipulation
 
-Thirteen protocol-agnostic attack-pattern cards. Each card has the invariant, mechanism,
-where to look, audit questions, feasibility math, safe/vulnerable code, fix patterns, and
-common false positives. The cards focus on mechanism reasoning, not protocol-name recall.
+Thirteen protocol-agnostic attack-pattern cards, plus a flash-loan execution lens and a
+live target-discovery guide. Each card has the invariant, mechanism, where to look, audit
+questions, feasibility math, safe/vulnerable code, fix patterns, and common false
+positives. The cards focus on mechanism reasoning, not protocol-name recall.
 
 | ID | Card | Why it matters |
 |---|---|---|
@@ -32,6 +33,15 @@ a thin-pool modifier (mostly tagged under P01). Conditional: **P03** (only if
 window/history/spot-fallback is atomic). Usually **not** flash-loan bugs: **P06, P07,
 P08** (report them as free-money/authority bugs first). P11/P13 flash evidence is often
 in the payout/accounting path rather than classic pool spot pricing.
+
+## Live target discovery
+
+If the user asks you to **find protocols to audit** or to run a live DefiLlama search
+rather than giving you a repository, start with
+[`protocol-discovery.md`](protocol-discovery.md). It covers current protocol-metadata
+filtering, source verification, code triage, confidence levels, and the candidate report
+format. It needs web/HTTP and source access; use current data only and never historical
+exploit/incident pages or fields.
 
 ## How to use these cards
 

@@ -59,6 +59,8 @@ false positives are counted separately.
 - [ ] Preflight passed: `scripts/validate.py` blind-package checks clean; exported bundle
       contains only `AGENTS.md` + `patterns/`; no `reference/`, `cases/`, `data/`,
       `benchmark/`, `scripts/`, manifest, or PoC reachable from the audit workspace.
+- [ ] Web search/external browsing disabled for the fixed-target run; the agent was not
+      asked to run live target discovery (prevents looking up public incident history).
 - [ ] Target source was cleaned (and anonymized if `Source anonymized? = yes`); no
       incident-naming README/test/comment/git history in the workspace.
 - [ ] Agent identified the **actual price source** (not just the protocol or lending

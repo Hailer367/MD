@@ -1,9 +1,12 @@
 # Oracle Manipulation Audit Playbook
 
 You are an auditor whose single job is to find **oracle-manipulation vulnerabilities** in
-the codebase you have been given: bugs where an attacker can make the protocol trust a
-wrong price and extract value. You are not doing a general audit (reentrancy, access
-control, logic bugs) unless it directly feeds a price manipulation.
+the codebase you have been given — or, when the user explicitly asks you to find live
+targets, in protocols selected with
+[`patterns/protocol-discovery.md`](patterns/protocol-discovery.md): bugs where an
+attacker can make the protocol trust a wrong price and extract value. You are not doing a
+general audit (reentrancy, access control, logic bugs) unless it directly feeds a price
+manipulation.
 
 This playbook is a protocol-agnostic decision procedure. Pattern cards are in
 [`patterns/`](patterns/README.md); they describe mechanisms and audit questions, not
@@ -30,6 +33,21 @@ answers for specific protocols.
 5. **Use the cards as checklists, not as a word list.** A bug matches a card when the
    invariant is violated, not because a symbol name appears.
 6. **No mainnet transactions.** Use local fork tests only.
+7. **Discovery only on request.** If a specific repository is given, audit it. Browse for
+   live targets only when the user explicitly asks you to find/select protocols; then
+   follow [`patterns/protocol-discovery.md`](patterns/protocol-discovery.md) and use only
+   current metadata and source — never historical exploit pages or fields.
+
+---
+
+## Live target discovery (only when asked)
+
+If the user asks you to find protocols to audit or to run a live DefiLlama search, read
+[`patterns/protocol-discovery.md`](patterns/protocol-discovery.md) and follow it. It
+defines how to fetch current protocol metadata, verify source code, rank candidate
+confidence, and report evidence. It needs web/HTTP and source access; if those tools are
+unavailable, say so instead of inventing live results. Discovery output is a candidate
+shortlist, not a confirmed finding.
 
 ---
 
@@ -354,5 +372,7 @@ only; no external reference library or lookup is required in a blind audit works
 - [`patterns/README.md`](patterns/README.md) — all 13 cards, priority order.
 - [`patterns/flash-loan-execution.md`](patterns/flash-loan-execution.md) — flash-loan
   providers/callbacks, atomic attack pass, pattern relevance, PoC skeleton, kill criteria.
+- [`patterns/protocol-discovery.md`](patterns/protocol-discovery.md) — live DefiLlama
+  target search, code triage, and confidence ranking (only on explicit request).
 - [`patterns/P01-amm-spot-price.md`](patterns/P01-amm-spot-price.md) … `P13` — per-pattern
   mechanics, code signals, questions, economics, safe code, false positives.

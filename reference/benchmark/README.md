@@ -82,7 +82,8 @@ The agent should receive:
 - the protocol source at the pre-exploit state (repo snapshot verified at the fork block,
   with exploit-naming tests/READMEs/git history removed where feasible),
 - **only** the exported blind bundle: `AGENTS.md` + `patterns/` (copied from
-  `blind/`, including `patterns/flash-loan-execution.md`),
+  `blind/`, including `patterns/flash-loan-execution.md` and
+  `patterns/protocol-discovery.md`),
 - the target chain/fork block (or a local RPC configured for it).
 
 It must **not** receive:
