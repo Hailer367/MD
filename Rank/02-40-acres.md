@@ -1,163 +1,168 @@
 # Rank 2 — 40 Acres
 
-**Chains:** DefiLlama lists Base, Avalanche, Optimism; the repo also contains an Ethereum mainnet deployment for the YieldBasis strategy (`addresses/mainnet/yieldbasis-eth.json`).  
-**DefiLlama TVL snapshot:** ~$23.0M  
-**Audit-priority confidence:** **Medium-High**  
-**Status:** Discovery-only. Oracle path and live mainnet source state verified; live portfolio/debt enumeration and economics are still incomplete. No PoC.
+**Audit checkpoint:** 2026-12-22  
+**Chains audited:** Ethereum (1), Base (8453), Optimism (10), Avalanche (43114)  
+**DefiLlama TVL snapshot:** ~$23.0M *(not yet reconciled with observed live vaults; see §2.4)*  
+**Audit-priority confidence:** **Low–Medium (downgraded)** — the live YieldBasis LP oracle path exists and was verified, but the only live market using it has negligible liquidity and zero debt. The material live markets use lock-amount-based collateral formulas, not AMM/LP/spot price oracles.  
+**Status:** Live inventory, source verification, oracle dependency map, and economic assessment are complete for all PortfolioManager factories on Ethereum/Base/Optimism, the standalone Avalanche Blackhole loan/vault, and the legacy Avalanche Pharaoh factory (partial). **No confirmed oracle-manipulation finding and no passing PoC.** Remaining work: legacy Pharaoh exposure check, DefiLlama TVL reconciliation, and final report.
 
-## 1. Why confidence is Medium-High
+---
 
-**Why it is high enough to rank #2:**
-- The collateral oracle path is source-verified and uses on-chain LP valuation, not a static feed:
-  - `YieldBasisCollateralManager` / `DynamicYieldBasisCollateralManager` value collateral via `IYieldBasisLP.pricePerShare()` and `preview_withdraw(shares)`.
-  - The YieldBasis LP (`yb-WETH` at `0x931d40dD07b25B91932b481B63631Ea86d236e09` per source comment) implements `pricePerShare()` as a fair-value calculation based on `_price_oracle()` = `CRYPTOPOOL.price_scale() * agg.price() / 1e18`.
-  - We have live mainnet state for the Curve pool and verified source for the aggregator and LP (`LT.vy`, `boom.vy`, `AggregatorStablePrice`).
-- The 40 Acres repo itself contains comments acknowledging the critical assumption: `YieldBasisLpClaimingFacet.sol` says it "trusts IYieldBasisLP.pricePerShare() to be the YB protocol's stated 'non-manipulatable fair price' oracle" and warns that if the pool exposes a spot-derived `pricePerShare`, the surplus computation and basis preservation are only as honest as that feed.
-- The live lending manager uses **deposit-time `_resolveBasisValue` (pps-only) to stamp `depositedAssetValue`**, while borrow-side LTV uses `min(current collateral value, depositedAssetValue)`. If `pricePerShare()` can be inflated at deposit time (or manipulated around harvest), that can affect collateral basis and borrowing power.
+## 1. Bottom line
 
-**Why not High / confirmed:**
-- No live portfolio enumeration has been done: we do not yet know how much collateral/debt is in the mainnet YieldBasis market or the Base/Avalanche/Optimism deployments.
-- The valuation design has multiple defensive guards that may block a simple exploit:
-  - `_resolveCollateralValue()` returns `min(fundamental pps value, current Curve withdrawable)`.
-  - `getBorrowableCollateralValue()` caps at the lower of current valuation and stored cost basis, so post-deposit appreciation generally does not raise borrow power.
-  - `getTotalCollateralValue()` clamps tracked shares to actual LP + gauge-receivable LP.
-  - `harvestLpFees()` has an 85% floor against `pricePerShare()` and calls out Curve-burn haircuts.
-- We do not yet know whether the pool's `price_scale()` can be moved atomically enough to move `pricePerShare()` and exploit the deposit-time basis/borrow path, nor whether `agg.price()` (crvUSD stable-price aggregator) can be manipulated.
+- **The only market that consumes an on-chain LP price is Ethereum mainnet `yieldbasis-eth`.** Its collateral manager uses `IYieldBasisLP.pricePerShare()` and `preview_withdraw()`. Live state shows the vault holds **0.01 WETH total** and has **zero outstanding debt**; one portfolio holds ~1.36e13 LP shares with zero debt. Even extreme hypothetical pps inflation cannot extract meaningful value because there is no debt and essentially no lending liquidity.
+- **Every material live lending market uses locked-veNFT amount times an admin-set rewards rate/multiplier, not a market price oracle:**
+  - Base Aerodrome/StakedAero: `activeAssets = 4,884,271.212011 USDC`, 572 portfolios, `ltv=0, rr=1650, mult=42`.
+  - Base Hydrex: `totalAssets = 557,291.205800 USDC`, `activeAssets = 67,747.918254 USDC`, 116 portfolios, `ltv=0, rr=74, mult=14, maxu=1`.
+  - Optimism Velodrome: `activeAssets = 575,162.455932 USDC`, 202 portfolios, `ltv=0, rr=72, mult=42`.
+  - Avalanche Blackhole: `totalAssets = 628,231.278864 USDC`, `activeAssets = 627,236.148012 USDC`, `getRewardsRate() = 0` (new borrowing disabled), `_multiplier = 4`.
+  - Base legacy Aerodrome factory (`0xc3b96d...`): `activeAssets = 0`, `ltv = 0`, inactive.
+- **YieldBasis oracle economics fail on both cost and live exposure:** `pricePerShare` is an EMA/price-scale-driven fair value with low elasticity to the manipulable inputs (roughly ×1.91 to Curve `virtual_price`, ×0.91 to aggregator price, ×-0.047 to `price_scale`). Raising pps ~9× to turn the 11% LTV into full extraction is not achievable atomically given Curve's `ma_time=601s`, pool depth, and the vault's `min(preview_withdraw, pps)` and deposit-basis caps.
+- **No PoC was written because no candidate passed the economics gate.** Any YB exploit would be limited to a vault holding 0.01 WETH with zero debt.
 
-**What would raise confidence to High:** live state showing a material YieldBasis market with borrowable debt and a manipulable `pricePerShare()` path at deposit/harvest time that yields net profit after LP/Curve/flash-loan costs.  
-**What would downgrade/kill it:** live YieldBasis portfolios are tiny/paused, `price_scale()` cannot move atomically without prohibitive cost, and `pricePerShare()` / `preview_withdraw()` guards plus basis cap prevent extraction.
+---
 
-## 2. Scope and source inventory
+## 2. Live market inventory (2026-12-22)
 
-Local repo: `/tmp/opencode/repos/loan-contracts`
+Tooling used: Foundry v1.11.0 (`forge`, `cast`, `anvil`), eRPC 0.7.0 at `http://127.0.0.1:4000/main/evm/{chainId}`. Full raw enumeration: `/tmp/opencode/audit/inventory_out.txt` (script `/tmp/opencode/audit/inventory.py`).
 
-Key files:
+### 2.1 Live markets with debt or lending infrastructure
 
-| File | Role |
-|---|---|
-| `/tmp/opencode/repos/loan-contracts/src/facets/account/yieldbasislp/YieldBasisCollateralManager.sol` | Core YB LP collateral accounting: `_resolveCollateralValue()`, `_resolveBasisValue()`, `getTotalCollateralValue()`, `getBorrowableCollateralValue()`, `addCollateral()`, `removeCollateral()` |
-| `/tmp/opencode/repos/loan-contracts/src/facets/account/yieldbasislp/DynamicYieldBasisCollateralManager.sol` | Dynamic-debt variant with same valuation model (debt read from pool) |
-| `/tmp/opencode/repos/loan-contracts/src/facets/account/yieldbasislp/YieldBasisLpClaimingFacet.sol` | `harvestLpFees()`; trusts `pricePerShare()` and computes surplus shares |
-| `/tmp/opencode/repos/loan-contracts/src/facets/account/yieldbasislp/YieldBasisLpFacet.sol`, `DynamicYieldBasisLpFacet.sol` | Stake/unstake and LP operations |
-| `/tmp/opencode/repos/loan-contracts/src/facets/account/yieldbasislp/YieldBasisLpLendingFacet.sol`, `DynamicYieldBasisLpLendingFacet.sol` | Borrow/repay entrypoints using the manager |
-| `/tmp/opencode/repos/loan-contracts/addresses/mainnet/yieldbasis-eth.json` | Ethereum mainnet PortfolioManager, walletFactory, strategy factory/config/loanConfig/supplyVault |
-| `/tmp/opencode/repos/loan-contracts/addresses/` | Other chains/platforms (`base/aerodrome.json`, `optimism/velodrome.json`, `avalanche/pharaoh.json`, `avalanche/blackhole.json`, `mainnet/supernova.json`) |
+| Chain | Platform / Factory | Loan / Vault | Lending asset | Live vault / debt | Portfolios | Loan config | Collateral valuation | Oracle exposure |
+|---|---|---|---|---:|---:|---|---|---|
+| Base | Aerodrome / StakedAero `0x967361472f99fedc26a2b8bb3cfc1d0966979c8e` | Loan `0x87f18b377e625b62c708d5f6ea96ec193558efd0`; Vault `0xb99b6df96d4d5448cc0a5b3e0ef7896df9507cf5` | USDC `0x833589...` | `activeAssets = 4,884,271.212011 USDC` | 572 | `ltv=0, rr=1650, mult=42, maxu=8000` | `StakedAeroCollateralManager`: `locked veAERO amount * rewardsRate * multiplier`; no price oracle | None |
+| Base | Hydrex `0x74488ee5f1599cc4b89fa42134b9c5a142cba7d6` | Loan+Supply `0x16edb4dfc1d3368d051370699edfb280e9a1b474` | USDC | `totalAssets = 557,291.205800 USDC`; `activeAssets = 67,747.918254 USDC` | 116 | `ltv=0, rr=74, mult=14, maxu=1` | `HydrexCollateralManager`: locked veHydrex amount × constants; no price oracle | None |
+| Optimism | Velodrome `0x8a71e4bab42ddc3d996fa4b4780919567e367924` | Loan `0xf132bd888897254521d13e2c401e109caaba06a7`; Vault `0x08dcdbf7bade91ccd42cb2a4ea8e5d199d285957` | USDC `0x0b2c639c...` | `activeAssets = 575,162.455932 USDC` | 202 | `ltv=0, rr=72, mult=42, maxu=8000` | Legacy veNFT locked-amount formula; no spot/LP oracle | None |
+| Avalanche | Blackhole standalone (`BlackholeLoanV2` architecture) | Loan `0x5122f5154DF20E5F29df53E633cE1ac5b6623558`; Vault `0xC0485C4bafB594Ae1457820fb6e5B67e8A04BCFD` | USDC `0xB97EF9Ef...` | `totalAssets = 628,231.278864 USDC`; `activeAssets = 627,236.148012 USDC`; idle = `995.130852 USDC` | n/a | `getRewardsRate()=0`, `_multiplier=4`, `getZeroBalanceFee()=100` | `_getLockedAmount = max(locked.amount, ve.balanceOfNFT(id))`; ve `0xEac562...` | Only Chainlink USDC/USD `0xF096872672F44d6EBA71458D74fe67F9a77a23B9` (`answer >= 0.999e8`, 25h staleness) |
+| Ethereum | YieldBasis `0xDef2781c0b9a76C317f74d97a09A1671B1979969` | Loan+Vault `0xB543dBe91be1D34B5cEe98E8A4366dA7B999e4A1` | WETH | `totalAssets = 0.01 WETH (1e16 wei)`; `activeAssets = 0`; `totalSupply = 1e34` | 5 | `ltv=1100 (11%), maxu=8000, rr=0, mult=0` | `DynamicYieldBasisCollateralManager`: `min(pps value, preview_withdraw)`; basis stored at deposit | YieldBasis LP `0x931d...` `pricePerShare()` / `preview_withdraw()` |
 
-Addresses already in the repo (Ethereum mainnet `yieldbasis-eth.json`, not yet re-verified live):
-- PortfolioManager: `0x40Ac2e40ACb7bdD6EC83E468143262fe216529ec`
-- WalletFactory: `0xaE7B5751c370dC566a2BcD63bE3E20729d050264`
-- `usdc-loan` strategy factory: `0xDef2781c0b9a76C317f74d97a09A1671B1979969`
-- `usdc-loan` config: `0x8706FD061241266959e6A6E9e084f34935087012`
-- `usdc-loan` loanConfig: `0xF0bD3142BdFe8458F41D3513fb91eeDC9aF1C661`
-- `usdc-loan` supplyVault: `0xB543dBe91be1D34B5cEe98E8A4366dA7B999e4A1`
-- Base `aerodrome` platform PortfolioManager (prod): same `0x40Ac2e40ACb7bdD6EC83E468143262fe216529ec`
-- Base `aerodrome` `usdc-loan` factory: `0x967361472f99Fedc26A2B8BB3cfc1d0966979c8e`; config `0xf43Fc8752F138636a003408AcE519976567ed032`; loanConfig `0xa5b8bC2C39c669132930AdFD3e56E988e5629C88`; supplyVault `0xb99b6df96d4d5448cc0a5b3e0ef7896df9507cf5`
+### 2.2 Ethereum mainnet non-lending / dead factories
 
-Verified external YieldBasis / Curve / aggregator sources and live addresses (Ethereum mainnet snapshot):
-- YieldBasis LP token (`yb-WETH`): `0x931d40dD07b25B91932b481B63631Ea86d236e09`
-- Curve cryptopool: `0x6e5492f8ea2370844ee098a56dd88e1717e4a9c2`
-  - Live snapshot: coins `crvUSD` / `WETH`; `price_scale` ~1405.83; `price_oracle` ~1507.45; `ma_time = 601`.
-- crvUSD `AggregatorStablePrice`: `0x18672b1b0c623a30089a280ed9256379fb0e4e62`
-- Verified source snapshots:
-  - `/tmp/opencode/discovery/LT.vy`
-  - `/tmp/opencode/discovery/sourcify/0x6e5492f8ea2370844ee098a56dd88e1717e4a9c2_boom.vy`
-  - `/tmp/opencode/discovery/sourcify/0x18672b1b0c623a30089a280ed9256379fb0e4e62_AggregatorStablePrice-aggregatorofstablecoinpricesforcrvUSD.vy`
-  - `/tmp/opencode/discovery/ybLP_sourcify.json`
+- `0x581333879b1b6726dd92a740da0109193640a395` (supernova / veNOVA): 18 portfolios, `loan = 0`, `loancfg.ltv = None`, all debts = 0. Collateral token `0x4c3e7640b3e3a39a2e5d030a0c1412d80fee1d44` = veNOVA (18 decimals, totalSupply ~7.371e26). Not a lending market.
+- `0x8f1F0270bf0A547925945997e3ad53967dcf4ffe` (yieldbasisbtc): 0 portfolios; config pointer resolves to vault `0x9C4c32...`; no facets configured. Dead/misconfigured.
+- `0x3721414f0aeb287c604b8e8a55b7986a19f687af` (yieldbasiscbbtc): no config, no facets, 0 portfolios.
+- `0xae7b5751c370dc566a2bcd63be3e20729d050264` (wallet), `0x26d13b9f...` / `0x8a71e4...` / `0x967361...` (bridge): no loan.
 
-## 3. Oracle dependency map
+### 2.3 Base/Optimism inactive and auxiliary factories
+
+- Base legacy Aerodrome `0xc3b96d5e971407902c563194bf8386ca5dad787b`: 169 portfolios, loan/vault `0x8f9aea4e0ba2db9da519144672e9e5359fb22e2c`, `activeAssets = 0`, `ltv = 0`, `rr = 0`. No live exposure.
+- Base wallet factory (`0xae7b57...`): 7 portfolios, no loan.
+- Base bridge/aux factories (`0x26d13b...` 281 portfolios, `0x8a71e4...` 202, fixed-fee `0xdac953...` 25, seized custody `0x2adaff...` 1): all `loan = 0`.
+- Optimism relayer factory `0xce904f1c...`: 48 portfolios, no loan; wallet/bridge factories have no loan.
+
+### 2.4 DefiLlama TVL reconciliation status
+
+Observed live lending vault assets ≈ **$6.65M** (4.884M + 0.557M + 0.575M + 0.628M) plus ~0.01 WETH on mainnet. DefiLlama reports ~$23.0M. The ~$16M gap is **unreconciled**; likely candidates are staked collateral/veNFT TVL counted by DefiLlama, an uncounted standalone deployment, or the legacy Pharaoh market. This must be closed before finalizing the report.
+
+---
+
+## 3. Legacy Pharaoh factory on Avalanche (partial)
+
+- Factory: `0x52d43C377e498980135C8F2E858f120A18Ea96C2` (older factory version with `getAllPortfolios()`, no `portfolioFactoryConfig()` / `portfolioManager()` getters; **118 portfolios**).
+- Registry: `0x9bCa68D9c613Dc9B07B2727c28b5ce46204943de`, version 16, two registered facets:
+  - `0x2E92345305cf7791a8Af02D80a1af16D4B44B8b3` — `XPharaohLegacyClaimFaccet`, registered selector `0x94463462`.
+  - `0x121650C31ce82b13efb454Cceb1255e7abA40aA4` — `XPharaohFacet`, 13 registered selectors (`xPharRequestLoan`, `xPharIncreaseLoan`, `xPharIncreaseCollateral`, `xPharClaim`, `xPharProcessRewards`, etc.).
+- Facet immutables (read directly from facet bytecode): `_portfolioFactory = 0x52d43C...`, `_accountConfigStorage = 0x17cd3c65daf5b2F806d053D948Ad7d59191fd397`, `_voter = 0x922b9Ca8e2207bfB850B6FF647c054d4b58a2Aa7`, `_voteModule = 0x34F233F868CdB42446a18562710eE705d66f846b`.
+- Source review of `src/legacy/XPharaohFacet.sol`: collateral is locked `xPhar`/`phar33` position amount via `VoteModule`; no spot or LP price oracle in the facet. Remaining step: locate the approved loan contract(s) in `AccountConfigStorage`, query vault/debt TVL, and inspect the matching `PharaohLoanV2`/`XPharaohLoan` for any price input (likely only USDC Chainlink confirmation).
+- DefiLlama lists Avalanche; the legacy Pharaoh ecosystem may explain part of the TVL gap but not yet quantified.
+
+---
+
+## 4. Ethereum YieldBasis oracle path — quantified
+
+### 4.1 Live external state (latest snapshot)
+
+- YieldBasis LP (`yb-WETH`): `0x931d40dD07b25B91932b481B63631Ea86d236e09`
+  - `totalSupply = 29,436.784112611056733e18`
+  - `updated_balances = (29,436.784112611056731e18, 6,367.372360407707917e18)`
+  - `liquidity = (0, 30,216.528165011165958e18, 6,681.946342004607118e18, 6,536.036189596770926e18)`
+  - `pricePerShare() ≈ 1.026583053434896228e18` (snapshot moved slightly from 1.026582162985896283 in earlier block)
+  - `preview_withdraw(1e18) ≈ 1.025508144421644828e18`
+  - `amm() = 0x35095d94E0f1F4a78386B7eB74BB64768A2341e4`
+- Gauge (`0xe4e656B5215a82009969219b1bAbB7c0757A3315`):
+  - `totalSupply = 6,680.745611722899319e18`
+  - `totalAssets = 6,367.372360407707917e18`
+  - `convertToAssets(1e18) = 0.953093072311374016e18`
+  - LP balance held by gauge = `6,367.372360407707919e18`
+- Curve cryptopool (`0x6e5492F8ea2370844EE098A56DD88e1717e4A9C2`, crvUSD/WETH):
+  - `virtual_price = 1.068472111523998960e18`
+  - `price_scale = 1,412.861144368886075797e21`
+  - `price_oracle = 1,481.868677177231831611e21`
+  - `last_prices = 1,481.868677177231831366e21`
+  - `ma_time = 601` seconds; `totalSupply = 1,046.220201627128776823e18`
+- LevAMM (`0x35095d94E0f1F4a78386B7eB74BB64768A2341e4`):
+  - `LEVERAGE = 2e18`, `fee = 1.5e16`
+  - `collateral_amount = 1,045.729665407604405760e18` (Curve LP)
+  - `get_debt = 41,135.039715247932192723e21` (crvUSD, 18 decimals)
+  - `get_state = (collateral 1,045.729665407604405760e18, debt 41,135.039715247932192723e21, x0 127,643.771848692592867455e21)`
+  - `value_oracle = (80.045581611464102428e18, 42,547.923949564197622485e21)`
+  - `get_p = 82.725465099075935597e18`
+  - `PRICE_ORACLE_CONTRACT = 0x84E7F75fF75A0935847D72e1F76Ceb392174EE17`; `price() = 80.045581611464102428e18` (USD per Curve LP)
+- crvUSD `AggregatorStablePrice` (`0x18672b1b0c623a30089a280ed9256379fb0e4e62`): `price() = 0.996539315285043371e18`, `sigma() = 1e15`.
+
+### 4.2 Dependency map
 
 | Consumer | Value moved | Price variable / call | Source | Transform | Pattern |
 |---|---|---|---|---|---|
-| `YieldBasisCollateralManager.getTotalCollateralValue()` | Collateral value for health/LTV | `IYieldBasisLP.pricePerShare()`, `preview_withdraw(shares)` | YieldBasis LP `0x931d...` | `fundamental = shares * pps / 1e18`; `withdrawable = preview_withdraw(shares)` rescaled to 18 decimals; returns `min(fundamental, withdrawable)` | P04/P01/P13 |
-| `YieldBasisCollateralManager.addCollateral()` | Stamps `depositedAssetValue` (cost basis) | `_resolveBasisValue(vault, shares)` | Same LP `pricePerShare()` | `shares * pps / 1e18` (pps-only, **no withdrawable cap**) | P04/P13 |
-| `YieldBasisCollateralManager.getBorrowableCollateralValue()` | LTV / max loan | `getTotalCollateralValue()`, stored `depositedAssetValue` | Above | `min(current, basis)` | P04/P13 |
-| `YieldBasisLpClaimingFacet.harvestLpFees()` | Removes surplus shares / enables yield claim | `pricePerShare()`, `_resolveBasisValue()` | LP `pricePerShare()` | `currentValue > depositedValue`; `surplusShares = trackedShares * (current - deposited) / current`; min slippage floor 85% of pps | P04/P11/P13 |
-| YieldBasis LP `pricePerShare()` | LP fair value | `_price_oracle()` | `CRYPTOPOOL.price_scale() * agg.price() / 1e18` (writes use `agg.price_w()`) | `_calculate_values(p_o)` → `v.total * 1e18 / v.supply_tokens` | P01/P02/P03/P04 |
-| YieldBasis `preview_withdraw(tokens)` | Withdrawable underlying | `_price_oracle()`, AMM state, Curve `calc_withdraw_fixed_out()` | Curve pool + AMM state | Computes fraction of AMM collateral/debt then Curve fixed-out quote | P01/P02/P04 |
+| `DynamicYieldBasisCollateralManager.getTotalCollateralValue()` | Collateral value / health | `IYieldBasisLP.pricePerShare()`, `preview_withdraw(shares)` | YB LP `0x931d...` | `fundamental = shares * pps / 1e18`; `withdrawable = preview_withdraw(shares)`; returns `min(fundamental, withdrawable)` | P04/P01/P13 |
+| `addCollateral()` | Stamps `depositedAssetValue` basis | `_resolveBasisValue()` → `pricePerShare()` | YB LP | `shares * pps / 1e18` (pps only, no withdrawable cap) | P04/P13 |
+| `getBorrowableCollateralValue()` | Max loan | current vs stored basis | Above | `min(currentValue, depositedAssetValue)` | P04/P13 |
+| `harvestLpFees()` | Surplus share accounting | `pricePerShare()` | YB LP | surplus shares from current vs deposited value; 85% pps floor | P11/P04/P13 |
+| LP `pricePerShare()` | LP fair value | `_price_oracle()` | Curve `virtual_price` / `price_scale` + aggregator `agg.price()` + LevAMM state | `_calculate_values(p_o)` | P01/P02/P04 |
+| LP `preview_withdraw()` | Withdrawable quote | Curve `calc_withdraw_fixed_out()` + AMM state | Curve + LevAMM | Fixed-out withdrawal simulation | P01/P04 |
 
-Key implementation notes already read:
+### 4.3 Economics / guard analysis
 
-- `LT.vy` claims `pricePerShare()` is a "Non-manipulatable 'fair price per share' oracle", but its `_price_oracle()` uses `CRYPTOPOOL.price_scale()` (the pool's stored price scale) multiplied by `agg.price()`. It does **not** use `price_oracle()` in that line. Next session must inspect how `price_scale()` updates in `boom.vy` and whether it can be moved within a transaction/block.
-- `DynamicYieldBasisCollateralManager` has the same `_resolveCollateralValue` / `_resolveBasisValue` logic as the non-dynamic manager.
-- `YieldBasisLpClaimingFacet.harvestLpFees()` computes surplus using pps (`_resolveBasisValue`) on both sides so real pps growth unblocks harvest, while LTV/liquidation uses `min(pps, preview_withdraw)`. It enforces an 85% floor of pps for `minUnderlyingPerShare`, and comments that mainnet Curve burn haircut can be up to ~26% during volatile blocks.
-- `getBorrowableCollateralValue()` capping at `depositedAssetValue` means simple post-deposit pps inflation should not increase borrowable value; the more interesting path is **deposit-time basis inflation** (stamp high `depositedAssetValue` then borrow) or distorting `harvestLpFees` surplus accounting.
+- Numerically, `pricePerShare` elasticity to the observed inputs is approximately **×1.91 to Curve `virtual_price`**, **×0.91 to aggregator price**, and **×-0.047 to `price_scale`** in the current state. Reaching ~9× pps inflation (needed to turn a 11% LTV into near-100% extraction) would require an impossible move in the Curve/aggregator state, far beyond pool depth and the EMA parameters.
+- Curve `ma_time = 601s` and the `price_scale`/`price_oracle` EMA mechanism prevent a single-transaction spot shock from translating into `preview_withdraw`/pps; `agg.price()` itself reads the Curve `price_oracle`.
+- Defenses verified in `DynamicYieldBasisCollateralManager.sol`:
+  - `getTotalCollateralValue` clamps tracked shares to actual LP + gauge-receivable LP.
+  - `_resolveCollateralValue` uses `min(pps fundamental, preview_withdraw)` so a pure pps inflation does not raise the LTV mark above withdrawable value.
+  - `getBorrowableCollateralValue` caps at `min(current, deposited basis)`, blocking post-deposit appreciation from increasing borrow power; deposit-time basis inflation is still capped by the same manipulation economics.
+  - `harvestLpFees` enforces an 85% floor against pps and uses actual withdraw quotes/balance deltas.
+  - `DynamicFeesVault` reward-streaming/auto-decrement and `PortfolioManager.multicall` ordering were reviewed; no path to raise borrowable value was found.
+- **Live exposure kills the path regardless of feasibility:** vault `0xB543...` holds 0.01 WETH, `activeAssets = 0`, and the only collateral portfolio with shares (`0x9048Cd...`, 1.361e13 LP shares) has zero debt. There is no material lender liquidity or borrower debt to extract.
 
-## 4. Live evidence collected (snapshot 2026-12-21)
+---
 
-- DefiLlama metadata: 40 Acres, category Lending, chains Base/Avalanche/Optimism, TVL ~$23.0M, URL `https://www.40acres.finance/`.
-- Ethereum mainnet code verified present (via `eth_getCode`) for:
-  - `0x931d40dD07b25B91932b481B63631Ea86d236e09` (23,086 bytes)
-  - `0x6e5492f8ea2370844ee098a56dd88e1717e4a9c2` (23,613 bytes)
-  - `0x18672b1b0c623a30089a280ed9256379fb0e4e62` (3,986 bytes)
-- Live pool state snapshot for `0x6e5492...`: coins `crvUSD` and `WETH`, `price_scale` ~1405.83, `price_oracle` ~1507.45, `ma_time=601`.
-- Sourcify verified sources for `ybLP`, `boom.vy`, and `AggregatorStablePrice` were downloaded under `/tmp/opencode/discovery/sourcify/`.
+## 5. Killed hypotheses
 
-## 5. Already checked / killed hypotheses
+| Hypothesis | Pattern | Verdict | Reason |
+|---|---|---|---|
+| Same-tx pps inflation → high deposit basis → borrow | P04/P13 | **Killed (economics + zero exposure)** | pps cannot be moved ~9× atomically (EMA, depth, elasticity); min(basis, current) and min(pps, preview_withdraw) guards; YB vault has 0.01 WETH and zero debt |
+| Curve `price_scale` manipulation | P01/P02/P04 | **Killed** | `ma_time=601s` EMA and low pps elasticity (-0.047); no material YB debt |
+| Aggregator stable-price manipulation | P03/P10 | **Killed** | Aggregator reads Curve oracle + sigma guard; no material YB exposure |
+| Harvest surplus manipulation | P11/P04 | **Killed** | 85% pps floor, preview_withdraw min, authorization, and zero debt |
+| Gauge/share accounting manipulation | P13 | **Killed** | Shares clamped to actual LP + gauge balance; `min(pps, preview_withdraw)`; basis cap |
+| Base StakedAero collateral oracle manipulation | P01/P04/P10 | **Killed** | No price oracle; `locked_amount * rewardsRate * multiplier`, admin-configured rate; `ltv=0` |
+| Base Hydrex collateral oracle manipulation | P01/P04/P10 | **Killed** | Locked veHydrex amount × constants; no AMM/LP read |
+| OP Velodrome collateral oracle manipulation | P01/P04/P10 | **Killed** | Legacy locked-veNFT amount formula; no spot/LP read |
+| Avalanche Blackhole `balanceOfNFT` boost manipulation | P04/P13 | **Killed** | Verified `VotingEscrow` source: SM NFT bonus `calculate_sm_nft_bonus(1e18)=1e17` (10% max), and `balanceOfNFT` returns smNFT+bonus/permanent amount; `_getLockedAmount` takes max with locked amount (already includes bonus). No price oracle; `getRewardsRate()=0` disables new borrows |
+| Chainlink USDC depeg / P06/P07/P08 config | P06/P07/P08 | **Killed as manipulation vector** | Only external feed is USDC/USD stability confirmation (`>= 0.999e8`, 25h staleness); no asset feed/decimals/direction misconfiguration found |
+| Read-only reentrancy via price views | P05 | **Killed (live scope)** | Material live markets do not call AMM/LP price views; YB exposure is negligible |
+| Mainnet YB BTC / cbBTC markets | — | **Killed (dead)** | `yieldbasisbtc` has 0 portfolios and misconfigured config pointer; `yieldbasiscbbtc` empty |
+| Mainnet supernova/veNOVA | — | **Killed (non-lending)** | `loan = 0`, all debts 0 |
+| Base legacy Aerodrome factory | — | **Killed (inactive)** | `activeAssets = 0`, `ltv = 0` |
 
-- No hypotheses have been fully killed yet.
-- Noted defensive properties that reduce (but do not eliminate) straightforward attacks:
-  - `getBorrowableCollateralValue = min(current, deposited basis)` blocks simple borrow-power inflation from post-deposit pps appreciation.
-  - `getTotalCollateralValue` clamps tracked shares to actual LP balance plus gauge assets.
-  - `_resolveCollateralValue` uses min of pps fundamental and `preview_withdraw`, so inflating pps alone does not raise the LTV mark above current withdrawable value.
-  - `harvestLpFees` enforces an 85% floor vs pps and uses actual withdraw quotes/balance deltas; caller must use `preview_withdraw` quote.
+---
 
-## 6. Open questions / unknowns
+## 6. Artifacts and evidence paths
 
-1. **Live exposure:** What are current collateral, debt, number of portfolios, and caps in the Ethereum mainnet YieldBasis `usdc-loan` strategy and any Base/Optimism/Avalanche deployments? Use PortfolioManager/factory/config/supplyVault calls and events.
-2. **Which chains carry the $23M TVL?** DefiLlama lists Base/Avalanche/Optimism, while the YieldBasis LP integration analyzed is from the Ethereum mainnet deployment. Resolve whether the mainnet market is material and how TVL maps to chains.
-3. **`price_scale` update mechanics:** In Curve `boom.vy`, how is `price_scale` updated? Can it be moved atomically by a large swap, or is it an EMA/ramped variable? If rampable, what is the max per-block/tx movement and cost?
-4. **`agg.price()` aggregation:** What pairs are configured in `0x18672...`, how much liquidity is in each pool, and can any pool's `price_oracle()` or TVL weight be manipulated to move `agg.price()`? Check `n_price_pairs`, `price_pairs`, `MIN_LIQUIDITY`, `SIGMA`, `last_price`.
-5. **Deposit-time basis:** Can an attacker manipulate `pricePerShare()` upward in the same transaction as `addCollateral`, causing `depositedAssetValue` to be stamped high, then borrow against `min(current, basis)` before unwinding? Model exact ordering, caps, and whether any lock/snapshot (`_snapshotIfNeeded`) blocks it.
-6. **Snapshot/ratchet logic:** Fully inspect `_snapshotIfNeeded` and shortfall handling (there is a `startShortfall`, `snapshotBlockNumber` in storage); check if manipulation changes debt/health after unwind.
-7. **Harvest path:** Can an attacker manipulate pps or `preview_withdraw` around `harvestLpFees` to mint/burn surplus shares, trigger lender-premium flow, or bypass the 85% floor? Check access controls (`onlyAuthorizedCaller`) and whether attacker can call indirectly through portfolio operations.
-8. **AMM / leverage interactions:** YieldBasis LP itself uses a LevAMM and debt; check whether `pricePerShare` also depends on AMM state, fees, or `liquidity` values that can be manipulated via deposits/withdrawals/checkpoints.
-9. **Liquidation / bad debt:** 40 Acres markets are self-repaying/non-liquidating; determine what happens on collateral depreciation, how shortfall is absorbed, and whether inflated basis creates bad debt extraction.
+- Protocol repo clone: `/tmp/opencode/repos/loan-contracts` at commit `ee101df5fb6072ff7733714f2b0e802bd71a8cb4` (unshallowed: 309 commits; main tip matches most live facets, but some live facets were deployed from earlier commits and were fetched/verified separately).
+- Live inventory: `/tmp/opencode/audit/inventory_out.txt`; enumeration script `/tmp/opencode/audit/inventory.py`; eRPC config `/tmp/opencode/audit/erpc.yaml`.
+- Verified live sources (`/tmp/opencode/discovery/live_src/`):
+  - Ethereum: `1_DynYBLendingFacet_0x00D2f4...`, `1_DynYBFacet_0xCbE1Ef...`, `1_YBVaultImplEth_0x0715f1...`, YB gauge `1_YBGauge_0xe4e656...`.
+  - Base: `8453_StakedAeroCollateralFacet_0x391B81...`, `8453_StakedAeroLendingFacet_0x898f90...`, `8453_StakedAeroMarketplaceFacet_0x2fDABD...`, Hydrex facets.
+  - Avalanche: Blackhole ve verified source `43114_BlackholeVe_0xEac562...`, legacy Pharaoh factory/registry sources `43114_PharaohFactory_0x52d43C...`, `43114_PharaohRegistry...`, `43114_PharaohAccount...`.
+  - YieldBasis externals: `src_0x931d40.../contracts/LT.vy`, `src_0x6e5492...` (Curve pool), `src_0x18672b...` (AggregatorStablePrice), `/tmp/opencode/discovery/AMM.vy`.
+- Repo source files read: `DynamicYieldBasisCollateralManager.sol`, `YieldBasisCollateralManager.sol`, `DynamicYieldBasisLpFacet.sol`, `YieldBasisLpFacet.sol`, `DynamicYieldBasisLpLendingFacet.sol`, `DynamicYieldBasisLpClaimingFacet.sol`, `DynamicYieldBasisLpRewardsProcessingFacet.sol`, `CollateralManager.sol`, `DynamicCollateralManager.sol`, `DynamicERC4626CollateralManager.sol`, `ERC4626CollateralManager.sol`, `StakedAeroCollateralManager.sol`, `StakedAeroCollateralFacet.sol`, `HydrexCollateralManager.sol`, `BlackholeVotingEscrowFacet.sol`, `BlackholeCollateralFacet.sol`, `LoanV2.sol`, `LoanUtils.sol`, `PortfolioLoanLib.sol`, `BlackholeLoanV2.sol`, `VaultV2.sol`, `DynamicFeesVault.sol`, `PortfolioManager.sol`, `PortfolioFactory.sol`, `FortyAcresPortfolioAccount.sol`.
+- External source reads: `LT.vy`, `AMM.vy`, Curve `boom.vy`, `AggregatorStablePrice`, YB gauge `LiquidityGauge.vy`/`erc4626.vy`, Blackhole `VotingEscrow.sol`/`VotingBalanceLogic.sol`, legacy `XPharaohFacet.sol`.
 
-## 7. Attack hypotheses to test (ordered)
+---
 
-1. **Same-tx pps inflation → high cost basis → borrow (P04/P13):** push `pricePerShare()` up via pool/aggregator manipulation, call `addCollateral` so `depositedAssetValue` records inflated value, borrow USDC against `min(current, basis)` while inflated, unwind manipulation, leave undercollateralized debt.
-2. **Curve `price_scale` manipulation (P01/P02/P04):** test whether `CRYPTOPOOL.price_scale()` can be moved by a large crvUSD/WETH trade/swap and how that flows through `_calculate_values()` to `pricePerShare()` and `preview_withdraw()`. Compare cost vs borrow capacity at live LTV.
-3. **Aggregator stable price manipulation (P03/P10):** inspect `AggregatorStablePrice` pair list/weights; determine if one shallow pool can shift the weighted median/average (softmax-like weighting) enough to alter `pricePerShare()` or `preview_withdraw()`, including whether the minimum-liquidity threshold can be crossed.
-4. **Harvest surplus manipulation (P11/P04):** if pps can be inflated temporarily, can `harvestLpFees` remove/sell surplus shares or alter lender-premium flow profitably? Check authorization and 85% floor.
-5. **Gauge/share accounting manipulation (P13):** inspect gauge `convertToAssets()` and share reconciliation; see if flash deposit/withdraw or gauge exchange rate manipulation can corrupt reported collateral shares/value.
-6. **Read-only reentrancy (P05):** check whether `pricePerShare()`/`preview_withdraw()` can be read during Curve LP add/remove or in a callback while pool state is inconsistent (Curve pools often have reentrancy locks; verify).
+## 7. Remaining work before final report
 
-## 8. Next-session checklist
-
-### Step A — enumerate live 40 Acres markets/portfolios
-1. Read `addresses/mainnet/yieldbasis-eth.json`, `addresses/base/aerodrome.json`, `addresses/optimism/velodrome.json`, `addresses/avalanche/pharaoh.json`.
-2. On Ethereum (`chain 1` via local eRPC) verify code at PortfolioManager `0x40Ac2e...`, factory/config/loanConfig/supplyVault addresses; call public getters to discover current portfolioFactory, facets, lending pool, supported vaults, minimum collateral, LTV parameters, caps.
-3. Inspect `PortfolioManager.sol`, `PortfolioFactory.sol`, `PortfolioFactoryConfig.sol`, `LendingPool`/`LendingVault` interfaces to find view functions for total collateral, total debt, max loan, active portfolios.
-4. Enumerate accounts via factory events while pacing RPC calls; at minimum find total debt/collateral for the YieldBasis LLTV market.
-5. Repeat lightweight checks on Base/Avalanche/Optimism deployments if eRPC supports those chain IDs.
-
-### Step B — live YieldBasis LP / Curve / aggregator state
-Call on Ethereum:
-- LP `0x931d40dD07b25B91932b481B63631Ea86d236e09`:
-  - `pricePerShare()`, `preview_withdraw(1e18)`, `totalSupply()`, `CRYPTOPOOL()`, `agg()`, `STABLECOIN()`, `ASSET_TOKEN()`, `amm()` (if exposed)
-- Curve pool `0x6e5492f8ea2370844ee098a56dd88e1717e4a9c2`:
-  - `coins(0)`, `coins(1)`, `balances(0)`, `balances(1)`, `price_scale()`, `price_oracle()`, `ma_time()`, `get_virtual_price()`, `totalSupply()`, `fee()`, `A()`/`gamma()` if relevant
-- Aggregator `0x18672b1b0c623a30089a280ed9256379fb0e4e62`:
-  - `n_price_pairs()`, `price_pairs(i)` (for i=0..n-1), `price()`, `SIGMA()`, `stablecoin()`, any `last_price`/`last_timestamp` getters if present
-  - For each pair pool: `coins`, `price_oracle`, `get_virtual_price`, `totalSupply`, `ma_time`; compute current `price()` and weights off-chain to see sensitivity.
-
-### Step C — source review details
-1. Read full `boom.vy` around `price_scale`, `price_oracle`, `exchange`, `add_liquidity`, `remove_liquidity_fixed_out`, `calc_withdraw_fixed_out`; determine how `price_scale` adjusts and whether a single trade can shift it.
-2. Read `LT.vy` around `_calculate_values`, `pricePerShare`, `preview_withdraw`, `deposit`, `withdraw`, `_checkpoint_gauge`, and any `set_rate`/`price_w` logic.
-3. Read `_snapshotIfNeeded` in both `YieldBasisCollateralManager` and `DynamicYieldBasisCollateralManager`.
-4. Read `PortfolioFactoryConfig` and LTV/loan calculation code to know exact borrowable ratios, origination fees, and caps.
-
-### Step D — economics and PoC
-- Model attacker cost to move `price_scale`/`agg.price()`: pool depth, swap fee, slippage, flash-loan fee, curve imbalance fees, and whether the move reverts via oracle/EMA guard.
-- Compare against live debt/borrow capacity and protocol liquidity.
-- If profitable, design a Foundry fork test once Foundry is available; otherwise write it and mark **unverified**.
-
-## 9. Relevant local files and commands
-
-- Repo: `/tmp/opencode/repos/loan-contracts`
-- Verified sources:
-  - `/tmp/opencode/discovery/LT.vy`
-  - `/tmp/opencode/discovery/sourcify/0x6e5492f8ea2370844ee098a56dd88e1717e4a9c2_boom.vy`
-  - `/tmp/opencode/discovery/sourcify/0x18672b1b0c623a30089a280ed9256379fb0e4e62_AggregatorStablePrice-aggregatorofstablecoinpricesforcrvUSD.vy`
-- Helper: `/tmp/opencode/eth.py`; use `ethereum` via `http://127.0.0.1:4000/main/evm/1` (verify eRPC still running). For Base/Optimism use eRPC chain IDs `8453` / `10`.
-- Avoid: mainnet tx, historical incident data, `/tmp/opencode/DeFiHackLabs`, `bench-results`, `bench-run`, `/home/runner/OP-original/`.
+1. **Legacy Pharaoh exposure:** query `AccountConfigStorage` (`0x17cd3c...`) approved-contract list/events to find Pharaoh loan/vault addresses, then read vault assets, outstanding debt, and the `PharaohLoanV2`/`XPharaohLoan` contract for any price input. Confirm whether any of the 118 portfolios hold collateral/debt and whether any LP/AMM oracle exists.
+2. **Reconcile DefiLlama ~$23M TVL:** observed vaults total ~$6.65M. Identify whether the gap is staked collateral TVL (veAERO/veVELO/veHydrex/veBLACK), legacy Pharaoh, or a missed deployment/factory on Avalanche/Base/Optimism. Check all chains/factories not referenced by the central `PortfolioManager`.
+3. **Final report using AGENTS.md format:** report no confirmed oracle-manipulation findings for the current live state, list killed candidates with the live numbers above, and note analytically why the YB path fails even ignoring the 0.01 WETH vault.
+4. **PoC only if new material exposure is found.** Do not write a Foundry PoC for killed/immaterial candidates; fork only if a live market with debt and a manipulable price consumer is identified.
