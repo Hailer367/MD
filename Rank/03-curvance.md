@@ -4,7 +4,8 @@
 **DefiLlama TVL snapshot:** ~$124.1M  
 **Audit-priority confidence:** **Medium**  
 **Live snapshot:** block `133062455` (timestamp `1797957282`)  
-**Status:** Discovery and live price-dependency mapping complete across all 31 markets and 29 assets. Core oracle adaptors and wrapped aggregators are source-verified. **No confirmed exploitable finding and no PoC yet.**
+**Latest revalidation:** block `133081136` (timestamp `1797962712`)  
+**Status:** Discovery and live price-dependency mapping complete across all 31 markets and 29 assets. All top-level feeds, composed feed legs, custom Chronicle Scribe feeds, vault strategies, and authority paths have been resolved. **No confirmed exploitable oracle-manipulation finding and no PoC yet.**
 
 ## 1. Why confidence is Medium
 
@@ -19,19 +20,20 @@
   - 5 verified `CombinedAggregator` feeds (`earnAUSD`, `strUSD`, `savUSD`, `ezETH`, `syzUSD`).
   - 3 verified `VaultAggregator` feeds (`vUSD`, `YZM`, `hyAUSD`).
   - 6 verified `PendlePTAggregator` feeds (time-to-expiry linear discount, not a live Pendle AMM quote).
-  - 3 static `StaticPriceAggregator`-style feeds (432 bytes): `sAUSD`, `muBOND`, `loAZND`.
-  - 2 Redstone Classic proxies (2,226 bytes): `trUSD_FUNDAMENTAL`, `strUSD_FUNDAMENTAL`.
-  - 2 custom 3,892-byte Maker-OSM/signed-poke-style feeds: `wsrUSD` and `aguaUSDCgc`.
+  - 3 static `StaticPriceAggregator`-style feeds (433 bytes): `sAUSD`, `muBOND`, `loAZND`.
+  - 2 Redstone per-feed wrapper proxies (2,227 bytes) for `trUSD_FUNDAMENTAL` and `strUSD_FUNDAMENTAL`, both routing through a Redstone multi-feed wrapper reading main/reference adapters.
+  - 2 custom 3,893-byte toll-gated Chronicle Scribe wrappers: `wsrUSD` and `aguaUSDCgc`.
 
 **Why not Medium-High / High yet:**
 - No candidate has been turned into a profitable, same-transaction attack with real pool depth, caps, and gas/premium costs.
-- The two custom 3,892-byte feeds are the only top-level feeds not resolved to standard Chainlink/Redstone/wrapper code. Their source contracts (`scribe()`) are 8,685-byte allowlisted/signature-gated feed-manager contracts; an unauthenticated update or stale-state bypass has not been found, but their full write path and signature/update authorization still need to be completed.
-- Donation-style attacks on reviewed cToken/vault accounting and `LendingOptimizer` paths were not found during review, but `vUSD`/`YZM` strategy contracts remain tiny unverified contracts (`strategy()` targets) and were not source-verified.
-- Several composed-feed underlying OCR2 feeds were already ~21–24 hours stale at the snapshot against an `86,520s` (~24.03h) heartbeat. Near-heartbeat expiry is a monitoring target, not yet a finding.
+- The two custom `wsrUSD` / `aguaUSDCgc` 3,893-byte feeds resolve to toll-gated Chronicle Scribe wrappers. `poke` requires an aggregate Schnorr signature over `(wat, val, age)` with exactly `bar = 13` registered signers, enforces strictly increasing `age` against the last stored age, and rejects future ages; all Scribe/wrapper mutators (`lift`, `drop`, `setBar`, `setScribe`, authority changes) resolve to Timelock/Safe/EOA controllers. No unprivileged or replayable write path was found.
+- `vUSD` and `YZM` strategy contracts resolve to 130-byte ERC-1967 proxies over Sourcify-verified `AccountableOpenTerm` / `AccountableOpenTermYuzuV1` implementations. Share-price accrual is time-based; `dvnPublisher`, `priceOracle`, `proofSigner`, and `safetyModule` are zero/disabled where exposed, and no permissionless revaluation path was found.
+- The four composed-feed secondary OCR2 legs are `AccessControlledOCR2Aggregator 1.0.0` push feeds (22,337 bytes, 10 transmitters, owner `0x73877fe3…`). At the last probe `savUSD`, `syzUSD`, and `ezETH` secondary legs were ~83.1k–83.6k seconds old against the `86,520s` heartbeat, leaving them only ~53–58 minutes from expiry; this is a liveness/fail-stop boundary, not a manipulation vector.
+- The static feeds (`sAUSD`, `loAZND`, `muBOND`) are immutable fixed-answer contracts, not attacker-writable. Their reviewed token mechanics do not provide a permissionless upward revaluation path; `sAUSD` and `loAZND` feed values are at or below token `convertToAssets` NAV, and all three Curvance markets currently have mint/borrow pauses that block adding new positions.
 - Market caps/LTVs and pause states limit some paths, and several large collateral assets (`wsrUSD`, `vUSD`, `savUSD`, `aguaUSDCgc`, `strUSD`) currently have zero debt in their own markets; extraction would require borrowing a different asset against them.
 
-**What would raise confidence:** proving that the 3,892-byte `scribe`/source path can be poked or made stale permissionlessly, or that a `VaultAggregator`/`CombinedAggregator` primary or secondary input can be moved economically within its guard and that the resulting change supports profitable borrowing/liquidation.  
-**What would kill/downgrade it:** all custom/scribe feeds resolve to authorized push updates with effective staleness and bounds, and vault share-price/strategy accounting has no permissionless revaluation path.
+**What would raise confidence:** proof of an unprivileged or replayable write in the Scribe/Redstone/OCR2 layers, a strategy/VaultAggregator share-price path not covered by the verified source, or an economically viable edge at a feed-guard/heartbeat boundary.  
+**What would kill/downgrade it:** monitoring confirms feed freshness and authority state remain stable and no new listing or adaptor exposes an unverified sensitive feed.
 
 ## 2. Scope and source inventory
 
@@ -50,8 +52,12 @@ Key source files reviewed:
 | `contracts/oracles/adaptors/wrappedAggregators/BaseWrappedAggregator.sol` | Wrapper round metadata handling |
 | `contracts/oracles/adaptors/wrappedAggregators/PendlePTAggregator.sol` | Linear time-to-expiry PT discount; reverts if expiry > 1 year |
 | `contracts/oracles/adaptors/wrappedAggregators/StaticPriceAggregator.sol` | Static price feed path |
+| `contracts/interfaces/IMarketManager.sol` | `actionsPaused` ordering `(mintPaused, collateralizationPaused, borrowPaused)` and market config |
 | `contracts/market/optimizer/LendingOptimizer.sol` | `hyAUSD` vault accounting, share price, caps, rebalance |
 | `contracts/market/token/BaseCToken.sol` | cToken accounting, exchange rate, pause/cap behavior |
+| Chronicle `Scribe` source (`scribe_v120.sol`) | `poke` Schnorr quorum (`bar`), monotonic age, `lift`/`drop`/`setBar` auth, Scribe read paths |
+| `AccountableOpenTerm.sol`, `AccountableOpenTermYuzuV1.sol` (Sourcify) | `vUSD`/`YZM` strategy share-price accrual and publisher/oracle fields |
+| `OpportunityOVault.sol` (Sourcify) | `aguaUSDCgc` rate-factor accounting, admin/rate functions, cross-chain receive |
 | `tests/oracles/OracleManager/integrations/` | Prior regression tests (pointer fail-stop, reciprocal quote cycle, reverting adaptor fallback, approval migration, Pendle loss-aware) |
 
 Live snapshot artifacts under `/tmp/opencode/discovery/`:
@@ -59,12 +65,15 @@ Live snapshot artifacts under `/tmp/opencode/discovery/`:
 - `curvance_live.json` — complete snapshot at block `133062455`: 31 market managers, 62 cTokens, 29 assets, adaptor configs, guards, raw calls.
 - `summary.txt` — human-readable asset/adaptor/aggregator/vault/market dump through MM30.
 - `deep_probe.json` — expanded probes for all top-level and second-level aggregators (proxy targets, descriptions, heartbeats, guards, rounds).
+- `feed_graph_probe.json` — direct and secondary aggregator metadata, latest round data, and static feed answers at the latest revalidation.
 - `feed_fingerprints.json` — bytecode sizes and selectors for all feed/adaptor addresses.
-- `feed3892_full.asm` — full disassembly of the 3,892-byte `wsrUSD` feed; structure also applies to `aguaUSDCgc`.
-- `sourcify_status.txt` and `sourcify/` — Sourcify v2 results and verified sources.
+- `feed3892_full.asm` — full disassembly of the 3,893-byte `wsrUSD` feed; structure also applies to `aguaUSDCgc`.
+- `sourcify_status.txt` and `sourcify/` — Sourcify v2 results and verified sources, including OpenTerm strategy implementations `0x62D83E8d…` and `0x12d64B68…`.
+- `sourcify_redstone/` — verified Redstone multi-feed wrapper implementation `0xf6de0bbe…` (`MonadMultiFeedAdapterWithoutRoundsWithReferenceV2`) and main adapter implementation `0xe4bfe407…` (`MonadMultiFeedAdapterWithoutRoundsV1`).
+- `scribe_v120.sol` — Chronicle Scribe source used to map `poke`, `lift`, `drop`, `setBar`, and read selectors.
 - `sources/AccountableVault.sol`, `AccountableAsyncRedeemVault.sol`, `oppovault_agua/src__OpportunityOVault.sol` — verified vault sources.
 
-Tooling note: Monad RPC calls went through a local `eRPC` cache at `http://127.0.0.1:4000/main/evm/143`; no mainnet transactions were sent.
+Tooling note: Monad RPC calls went through a local `eRPC` cache at `http://127.0.0.1:4000/main/evm/143`; no mainnet transactions were sent. Foundry (`forge`/`cast`/`anvil`/`solc`) is not installed in this workspace, so no fork test was compiled or run here.
 
 ## 3. Live addresses and exposure
 
@@ -115,7 +124,7 @@ Aggregated across all 62 cTokens. USD values use snapshot oracle prices and toke
 
 Exposure concentration is in `wsrUSD` (~$65.6M collateral only), `USDC` (~$48.7M debt), and `AUSD` (~$35.5M debt). Any exploit of `wsrUSD`, `USDC`/AUSD pricing, or the vault-wrapped large collaterals (`vUSD` ~$26.2M, `savUSD` ~$12.4M, `aguaUSDCgc` ~$9.2M) would have the largest extraction surface.
 
-Market pause states vary. Fully paused markets in the snapshot include MM4 (`aprMON`/`WMON`) and MM17 (`eBTC`/`WBTC`). Several markets have only the collateral cToken paused (e.g. MM0, MM1, MM6, MM20, MM22, MM29). The largest exposures (`wsrUSD` markets MM14/MM25, `vUSD` MM16, `savUSD` MM18/MM19, `aguaUSDCgc` MM24) are unpaused.
+Market pause states vary, and `IMarketManager.actionsPaused(cToken)` returns `(mintPaused, collateralizationPaused, borrowPaused)`. Fully paused markets in the snapshot (all three true) are MM4 (`aprMON`/`WMON`) and MM17 (`eBTC`/`WBTC`). In MM0, MM1, MM6, MM20, MM22, and MM29 the collateral cToken has minting paused while collateralization remains active, and the paired `cAUSD`/`cUSDC` borrow leg has borrowing paused (blocking new debt in those markets). MM27 `cstrUSD` has minting/collateralization active and borrowing paused. The largest exposures (`wsrUSD` markets MM14/MM25, `vUSD` MM16, `savUSD` MM18/MM19, `aguaUSDCgc` MM24) are fully unpaused.
 
 ## 4. Feed resolution
 
@@ -123,13 +132,13 @@ Market pause states vary. Fully paused markets in the snapshot include MM4 (`apr
 
 | Asset(s) | Feed address(es) | Family / verified implementation | Notes |
 |---|---|---|---|
-| AUSD, USDC, BTC (18d), BTC (8d), ETH, MON, GMON/MON, APRMON/MON, SHMON/MON, SMON/MON, EarnAUSD/AUSD, SAVUSD/AVUSD, EZETH/ETH, YZUSD/USD, SYZUSD/YZUSD, PYUSD/USD | See feed map below | Chainlink `AggregatorProxy` (9,570 bytes) → OCR2 aggregator (22,336/23,185 bytes) | Push/OCR updates; OCR2 access controls and transmitters configured; not permissionless. Owner observed `0x73877fe34aa2b162430cef680fea268b8ec1c4f1`. |
+| AUSD, USDC, BTC (18d), BTC (8d), ETH, MON, GMON/MON, APRMON/MON, SHMON/MON, SMON/MON, EarnAUSD/AUSD, SAVUSD/AVUSD, EZETH/ETH, YZUSD/USD, SYZUSD/YZUSD, PYUSD/USD | See feed map below | Chainlink `AggregatorProxy` (9,571 bytes) → OCR2 aggregator (22,336/23,185 bytes) | Push/OCR updates; OCR2 access controls and transmitters configured; not permissionless. Owner observed `0x73877fe34aa2b162430cef680fea268b8ec1c4f1`. |
 | earnAUSD, strUSD, savUSD, ezETH, syzUSD | `0x4a048d…`, `0x5104ed…`, `0x7cb9a3…`, `0xc54481…`, `0xd1ca5f…` | `CombinedAggregator` (verified) | Primary × guarded secondary; secondary heartbeat checked; only secondary has `pg` guard. |
 | vUSD, YZM, hyAUSD | `0xda13c3…`, `0xae3e9d…`, `0x0159b4…` | `VaultAggregator` (verified) | Underlying × vault exchange rate. |
 | PT-AUSD-8OCT2026, PT-AUSD-17DEC2026, PT-earnAUSD-8OCT2026, PT-reUSD-10DEC2026, PT-reUSD-20MAY2027, PT-USDat-14JAN2027 | `0x3ed78c…`, `0x59e456…`, `0x4fc6c4…`, `0x3e0e57…`, `0x301e90…`, `0x673b09…` | `PendlePTAggregator` (verified) | Linear time-to-expiry discount, not a Pendle market quote. |
-| sAUSD, muBOND, loAZND | `0x57b546…`, `0xe96447…`, `0x6ecb16…` | Static price feed (432 bytes) | Return fixed answers with `updatedAt = block.timestamp` in calls: 1.005088001012713076, 1.05367719, 1.0. |
-| wsrUSD, aguaUSDCgc | `0x3ca7a1…`, `0x4b1ef8…` | Custom 3,892-byte OSM/signed-poke-style feed | `scribe()`/slot-5 source; see §5. |
-| strUSD (underlying Redstone legs) | `0x85c4f8…` (trUSD_FUNDAMENTAL), `0xb81131…` (strUSD_FUNDAMENTAL) | Redstone Classic proxies (2,226 bytes) | Wrapped by `CombinedAggregator` `0x5104ed…`; description `RedStone Price Feed for …`. |
+| sAUSD, muBOND, loAZND | `0x57b546…`, `0xe96447…`, `0x6ecb16…` | Static price feed (433 bytes) | Return fixed answers with `updatedAt = block.timestamp` in calls: 1.005088001012713076, 1.05367719, 1.0. |
+| wsrUSD, aguaUSDCgc | `0x3ca7a1…`, `0x4b1ef8…` | Custom 3,893-byte toll-gated Chronicle Scribe wrapper | Wrapper reads `scribe().tryReadWithAge()`; `poke` is signed-quorum gated; see §5. |
+| strUSD (underlying Redstone legs) | `0x85c4f8…` (trUSD_FUNDAMENTAL), `0xb81131…` (strUSD_FUNDAMENTAL) | Redstone per-feed wrapper proxies (2,227 bytes) → multi-feed wrapper `0x22d47686…` (impl `0xf6de0bbe…`) | Wrapped by `CombinedAggregator` `0x5104ed…`; per-feed wrappers expose `getDataFeedId()`; wrapper reads main `0x368eE51E…` / reference `0x98DC6E90…`. |
 
 ### Exact asset → top-level feed map
 
@@ -153,8 +162,8 @@ Market pause states vary. Fully paused markets in the snapshot include MM4 (`apr
 | ezETH | `0xc54481c5425f091dfbe7a8e2b264d7dcf4783cd4` | CombinedAggregator(ETH/USD × EZETH/ETH) |
 | syzUSD | `0xd1ca5ffbba55d22fea4b047f70838c9ebfe6cba2` | CombinedAggregator(YZUSD/USD × SYZUSD/YZUSD) |
 | strUSD | `0x5104ed7b5d3c67551800a4e8428c1f837bcb2ef5` | CombinedAggregator(trUSD_FUNDAMENTAL × strUSD_FUNDAMENTAL) |
-| wsrUSD | `0x3ca7a151f4b8ca71cca9b2a13e6d2c1e268d5299` | Custom 3,892-byte OSM-style feed |
-| aguaUSDCgc | `0x4b1ef8cbbf9845fedb1ecc168b9ac6d475d679e4` | Custom 3,892-byte OSM-style feed |
+| wsrUSD | `0x3ca7a151f4b8ca71cca9b2a13e6d2c1e268d5299` | Custom 3,893-byte Chronicle Scribe wrapper |
+| aguaUSDCgc | `0x4b1ef8cbbf9845fedb1ecc168b9ac6d475d679e4` | Custom 3,893-byte Chronicle Scribe wrapper |
 | sAUSD | `0x57b546362e562dfccae46ab69b953ce07f4ffd8a` | Static price feed |
 | muBOND | `0xe9644771f22cf131130b6afa43767e4bfa6f4e45` | Static price feed |
 | loAZND | `0x6ecb16faf9b0c0f7098204e0fe685d2960b4c0ba` | Static price feed |
@@ -167,74 +176,68 @@ Market pause states vary. Fully paused markets in the snapshot include MM4 (`apr
 
 ### Composed feed details
 
-- **EarnAUSD** `0x4a048d…`: primary `0xed2158…` (AUSD/USD), secondary `0x666086…` (EarnAUSD/AUSD exchange rate, 9,570-byte proxy → OCR2 `0x433ebd10…`, answer ~1.058874). `secondaryHeartbeat = 86520`, `pg = [0, 0, 0, 0]` (no secondary price guard; only adaptor-level dynamic guard applies). Adaptor guard: `basePrice = 1.025668089…e18`, `minPrice = 0.985445811…e18`, `ips = 2,701,674,277/s`, `timestampStart = 1781546790`; current output ~1.05845 is inside the time-grown guard.
-- **savUSD** `0x7cb9a3…`: primary `0x6789f8…` (USDC/USD), secondary `0x9f6ba2…` (SAVUSD/AVUSD, proxy → OCR2 `0x8abac2dd…`, answer ~1.2258296, updatedAt ~1797879333). `secondaryHeartbeat = 86520`; secondary `pg` is dynamic (`basePrice = 1.226239457…e18`, `minPrice = 1.111355391…e18`, `ips = 2,378,234,399/s`). Adaptor guard disabled (`[0,0,0,0]`).
-- **ezETH** `0xc54481…`: primary `0xce6538…` (ETH/USD), secondary `0xda0da3…` (EZETH/ETH, proxy → OCR2 `0x76ba16ac…`, answer ~1.09222185, updatedAt ~1797879214). `secondaryHeartbeat = 86520`; secondary `pg` dynamic (`basePrice = 1.123640597…e18`, `minPrice = 1.026169813…e18`, `ips = 634,195,840/s`). Adaptor guard disabled.
-- **syzUSD** `0xd1ca5f…`: primary `0xa0e2be…` (YZUSD/USD, proxy → OCR2 `0xd65fff29…`, answer 1.0), secondary `0x1bd7e3…` (SYZUSD/YZUSD, proxy → OCR2 `0x595c9d7c…`, answer ~1.1046797, updatedAt ~1797879568). `secondaryHeartbeat = 86520`; secondary `pg` dynamic (`basePrice = 1.104371110…e18`, `minPrice = 1.021767926…e18`, `ips = 2,378,234,399/s`). Adaptor guard disabled.
-- **strUSD** `0x5104ed…`: primary `0x85c4f8…` (trUSD_FUNDAMENTAL, Redstone, answer 1.0e8), secondary `0xb81131…` (strUSD_FUNDAMENTAL, Redstone, answer 1.0499368e8, updatedAt 1797939582). `secondaryHeartbeat = 86520`; secondary `pg = [1790830618, 3170979198, 106000000, 100000000]` in 8-decimal scale (base 1.06, min 1.0). Adaptor guard disabled. Redstone feed update authority/trusted signers still to verify.
-- **PT feeds**: all verified `PendlePTAggregator`s; each holds an underlying aggregator and a linear time-to-expiry discount. PT-USDat-14JAN2027 uses `PYUSD/USD` at `0xb368d0…` (proxy → OCR2 `0x63840517…`, 8 decimals, answer 0.99993406). The PT discount path uses no Pendle market liquidity quote, but no exploitable divergence has been demonstrated yet.
+- **EarnAUSD** `0x4a048d…`: primary `0xed2158…` (AUSD/USD), secondary `0x666086…` (`EarnAUSD / AUSD Exchange Rate`, 9,571-byte proxy → OCR2 `0x433eBD107fC1B84F38D5BC6c28Fbb60E356B25Ef`). The aggregator is `AccessControlledOCR2Aggregator 1.0.0`, 22,337 bytes, 10 transmitters, owner `0x73877Fe34aA2b162430CeF680FEA268B8Ec1c4F1`; latest answer `1.059031e18`, `updatedAt = 1797958094`. `secondaryHeartbeat = 86520`, `pg = [0, 0, 0, 0]` (no secondary price guard; only adaptor-level dynamic guard applies). Adaptor guard: `basePrice = 1.025668089…e18`, `minPrice = 0.985445811…e18`, `ips = 2,701,674,277/s`, `timestampStart = 1781546790`; current output ~1.05845 is inside the time-grown guard.
+- **savUSD** `0x7cb9a3…`: primary `0x6789f8…` (USDC/USD), secondary `0x9f6ba235cfffdeb32cfb38e3100d5f775bb1094e` (SAVUSD/AVUSD, proxy → OCR2 `0x8ABac2dDBE08ED7CC26a5275355e8231AdBE7501`, `AccessControlledOCR2Aggregator 1.0.0`, 22,337 bytes, 10 transmitters). Latest answer `1.225829609088894715e18`, `updatedAt = 1797879333`. `secondaryHeartbeat = 86520`; secondary `pg` is dynamic (`basePrice = 1.226239457…e18`, `minPrice = 1.111355391…e18`, `ips = 2,378,234,399/s`). Adaptor guard disabled (`[0,0,0,0]`).
+- **ezETH** `0xc54481…`: primary `0xce6538…` (ETH/USD), secondary `0xda0da3272575e3fed2bd61bc63db776516e808f2` (EZETH/ETH, proxy → OCR2 `0x76bA16ac937feFeCc42B837b4AD41d3622c2f29a`, `AccessControlledOCR2Aggregator 1.0.0`, 22,337 bytes, 10 transmitters). Latest answer `1.092221851018793456e18`, `updatedAt = 1797879214`. `secondaryHeartbeat = 86520`; secondary `pg` dynamic (`basePrice = 1.123640597…e18`, `minPrice = 1.026169813…e18`, `ips = 634,195,840/s`). Adaptor guard disabled.
+- **syzUSD** `0xd1ca5f…`: primary `0xa0e2be…` (YZUSD/USD, proxy → OCR2 `0xd65fff29…`, answer 1.0), secondary `0x1bd7e3865bba838524bccae84a7a0ca635d65071` (SYZUSD/YZUSD, proxy → OCR2 `0x595C9D7C5140Add66dAD19F1449B9015756F0482`, `AccessControlledOCR2Aggregator 1.0.0`, 22,337 bytes, 10 transmitters). Latest answer `1.104679746185011730e18`, `updatedAt = 1797879086`. `secondaryHeartbeat = 86520`; secondary `pg` dynamic (`basePrice = 1.104371110…e18`, `minPrice = 1.021767926…e18`, `ips = 2,378,234,399/s`). Adaptor guard disabled.
+- **strUSD** `0x5104ed…`: primary `0x85c4f8…` (`trUSD_FUNDAMENTAL`, Redstone, answer `1.00000000e8`) and secondary `0xb81131…` (`strUSD_FUNDAMENTAL`, Redstone, answer `1.05000610e8`) are 2,227-byte per-feed wrapper proxies with per-feed implementations `0xaE02D5bE…` / `0xf030a9ad…`; both expose `getDataFeedId()` returning ASCII-padded IDs and read the Redstone multi-feed wrapper proxy `0x22d47686b3aec9068768f84efd8ce2637a347b0a` (implementation `0xf6de0Bbe3b277A7C1d56139e4084e917AAaA74d2`, `MonadMultiFeedAdapterWithoutRoundsWithReferenceV2`). That wrapper combines main adapter `0x368eE51E47a594fe1E9908b48228748a30BC7CA4` (`MonadMultiFeedAdapterWithoutRoundsV1`) and reference adapter `0x98DC6E90D4c2f212ed9d124aD2aFBa4833268633`, with switch criteria `(maxAllowedDeviationBps = 100, maxRefBlockLag = 10s)`. Latest `getLastUpdateDetails` results are trUSD `(dataTs = 1797961180000, blockTs = 1797961182, value = 100000000)` and strUSD `(…, value = 105000610)`. The main adapter currently reverts `InvalidLastUpdateDetails` (`0x4f319ffe`) for both IDs, so the wrapper returns reference values. Both adapters have `getUniqueSignersThreshold() = 3`; the main adapter restricts updates to whitelisted updaters (`0x4ea043757f7d2e0b386b26e57633ed97863ff63d`, `0xf1ccf3b0b93e293577cea77f5d60133412cf654d`, `0xac5e0da13c3656991d221785becc5b475a94c530`, plus Gelato addresses), while the reference adapter uses signed Redstone payload extraction requiring 3 authorized signers and default block-timestamp validation. `CombinedAggregator 0x5104ed…` `secondaryHeartbeat = 86520`, dynamic `pg()` active (configured in 8-decimal scale), adaptor guard disabled; latest returned value is the reference `1.05000610e8` with `updatedAt = 1797961182`.
+- **PT feeds**: all six are verified `PendlePTAggregator`s; each holds an underlying aggregator and a linear time-to-expiry discount, not a live Pendle AMM quote. `PT-USDat-14JAN2027` uses `PYUSD/USD` at `0xb368d0cf937a6843fb68f1cd0056c835b4cf3f70` (proxy → OCR2 `0x63840517…`, 8 decimals, answer `0.99983534`, `updatedAt = 1797962092`); its PT token `0xa08a69ab…` has `SY = 0x0898c334…` and expiry `1799884800`. `USDat` (`0x0bb150…`) is centralized Saturn USD with `allowlistMode = 1`; Saturn documentation states `USDat` is backed 100% by `PYUSDx` managed against PYUSD reserves, making `PYUSD/USD` a plausible backing proxy rather than a confirmed feed mismatch. No exploitable discount/time arithmetic divergence has been demonstrated.
 
-## 5. Custom `wsrUSD` / `aguaUSDCgc` 3,892-byte feeds (active lead)
+### Static feed token assessment
+
+- **sAUSD** `0x57b546…`: fixed answer `1.005088001012713076e18`, with `updatedAt = block.timestamp` returned by `latestRoundData()`/`getRoundData(1)` (`latestAnswer()` reverts). Token `0xd793c04b87386a6bb84ee61d98e0065fde7fda5e` is a proxy to a 22,147-byte ERC4626/rewards implementation with withdrawal/blacklist/owner roles; `convertToAssets(1e6) = 1,005,272` ($1.005272), so the feed is ~1.8 bps below token NAV. Curvance `csAUSD` supply/collateral is only ~126.1 sAUSD (~$127), with `csAUSD` mint paused, no debt, and paired `cAUSD` borrow paused. No exploitable overvaluation.
+- **loAZND** `0x6ecb16…`: fixed answer `1.0e18`. Token `0x9c82eb49b51f7dc61e22ff347931ca32adc6cd90` is a 129-byte EIP-1967 proxy to an 11,730-byte ERC4626/rewards implementation with pause/upgrade roles; `convertToAssets(1e18) = 1.037531352167200542e18`, so the static feed underprices the token by ~3.75% rather than overvaluing it. Curvance collateral is only ~2,531 loAZND (~$2.5k), with `cloAZND` mint paused, no debt, and paired `cAUSD` borrow paused. No exploitable overvaluation.
+- **muBOND** `0xe96447…`: fixed answer `1.05367719e18`. Token `0x336d414754967c6682b5a665c7daf6f1409e63e8` is a 2,745-byte role-gated mint/burn bond token with `PRIMARY_MARKET() = 0xe64730de04aeAf8d38925825D77D7a4c00340c89`; that primary market's proxy price feed `0x8B9670C5E4D9F1C14f1F9fe625Dd099924aD4D4f` returns `getPrice(muBOND) = (1053677187318350000, 18)` via implementation `0x2c0d0e6025101e961493c4024629a16bb8206b03`. Curvance `cmuBOND` supply is ~15,279 muBOND (~$16.1k) with ~14,325 muBOND collateral, no debt, and `cmuBOND` mint paused / paired `cAUSD` borrow paused. The static feed is not attacker-writable and the exposure is tiny.
+
+## 5. Custom `wsrUSD` / `aguaUSDCgc` Chronicle Scribe feeds (resolved)
 
 - `wsrUSD` feed `0x3ca7a151f4b8ca71cca9b2a13e6d2c1e268d5299`:
-  - `latestRoundData` returns `roundId = 1`, `startedAt = 0`, `answeredInRound = 1`, `updatedAt = 1797956919`, answer `1.115311637515940520e18` at snapshot (store timestamp is real and close to block timestamp, not fabricated at read).
-  - Implements Maker OSM-like read API (`name()` = `WSRUSD/USDC`, `wat()`, `decimals() = 18`, `latestAnswer`, `latestRound`, plus selector `0xfebb0f7e`/`0x9954b0dc`-style `bar`/`tolled` helpers).
-  - Reads are `tolled[msg.sender]`-gated. At snapshot, `tolled(address(0)) = 1`, `tolled(feed) = 1`, and the configured `ChainlinkAdaptor` `0x42b3…` was able to read successfully; arbitrary third-party callers revert with `NotTolled(address)` (`0xd957b595`).
-  - Storage slot 5 / `scribe()` = `0x7f48247949578a3e6eddf1159fde93ced4d5f7b3` (8,685-byte source contract). Its `bar() = 13`, `feeds()` returns a 24-address feed list, and it exposes selectors later mapped to `lift`, `drop`, `poke`, `setScribe`, `tryRead`, `latestRoundData`, `authed`, `tolled`, `isAcceptableSchnorrSignatureNow(bytes32,...)`, and `constructPokeMessage(...)`-style helpers. Internal feed function at pc `0xe36` STATICCALLs this source with selector `0xceed3ef2` and expects `(1, answer, updatedAt)`; selector `0xceed3ef2` remains unresolved in public signature databases.
+  - 3,893-byte toll-gated wrapper. Latest `latestRoundData()` observed answer `1.115320540015248461e18`, `updatedAt = 1797961240`, `roundId = 1`, `startedAt = 0`, `answeredInRound = 1`; `name() = WSRUSD/USDC`, `decimals() = 18`. The stored timestamp is real and close to block time, not fabricated at read.
+  - Reads are `tolled[msg.sender]`-gated; arbitrary third-party callers revert with `NotTolled(address)` (`0xd957b595`), while the configured adaptor can read successfully.
+  - `scribe()` / slot 5 = `0x7f48247949578a3e6eddf1159fde93ced4d5f7b3` (8,686-byte Chronicle Scribe contract matching the reviewed `Scribe.sol` v1.2.0 surface); `wat() = WSRUSD/USDC`, `bar() = 13`, `decimals() = 18`, and `feeds()` returns 24 registered feed public keys. Wrapper reads forward to `tryReadWithAge()`.
 - `aguaUSDCgc` feed `0x4b1ef8cbbf9845fedb1ecc168b9ac6d475d679e4`:
-  - Same 3,892-byte implementation; `latestRoundData` returns answer `1.050360033948333333e18` with `updatedAt = 1797956860`; name `AGUAUSDCGC/USD`; `wat = 0x0212b12e…`.
-  - `scribe()` / slot 5 = `0xf4ac7b1deef6fb281b255355a60ee6f4f195d4ef` (same 8,685-byte source layout with 24 feeds and `bar() = 13`).
-- **Key open question:** determine whether `poke`/update or `lift`/`drop`/feed-registration can be triggered without authorization (or with replayable Schnorr signatures / stale source data), and whether the source pulls a manipulable vault/rate value. The threshold/signer set, allowed callers, and current value derivation still need to be mapped.
+  - Same 3,893-byte wrapper; latest answer `1.050183279106666667e18`, `updatedAt = 1797961180`; `name() = AGUAUSDCGC/USD`, `decimals() = 18`.
+  - `scribe()` = `0xf4ac7b1deef6fb281b255355a60ee6f4f195d4ef` (8,645-byte Scribe; `wat() = AGUAUSDCGC/USD`, `bar() = 13`, 24 feeds).
+- **Scribe authorization:** `poke(PokeData, SchnorrData)` and `poke_optimized_7136211` check `pokeData.age > _pokeData.age` (strictly monotonic against stored age) and `age <= block.timestamp`, then verify an aggregate Schnorr signature over `keccak256("\x19Ethereum Signed Message:\n32", keccak256(abi.encodePacked(wat, val, age)))` using exactly `bar = 13` registered signers. Stale/future age, wrong signer count, or invalid signature reverts. `lift` requires `auth` plus a valid self-signed feed-registration proof; `drop`, `setBar`, `setScribe`, `rely`/`kiss` and authority updates are auth-gated. The authority graph resolves to 7-day Timelocks/Safes or 3 EOAs; no public mutation path was found.
+- **Conclusion:** no unprivileged or replayable price-write path was found for either custom feed. A successful manipulation would require compromising threshold signers or a privileged controller, or finding a Schnorr/age-validation break, none of which was observed.
 
-## 6. Vault / strategy surfaces still open
+## 6. Vault / strategy surfaces (resolved)
 
-- **vUSD** `0x8d3f9f9e…`: source-verified `AccountableAsyncRedeemVault`; asset = AUSD; `strategy()` = `0x8dce15fc6a98484c995fc702cbfbda14a30454af` (129-byte unverified contract); `sharePrice()` ~1.060105493e36 precision/`convertToAssets(1e6)` ~1,060,105. `VaultAggregator` `0xda13c3…` calls `convertToAssets(1e6)` and multiplies by AUSD price.
-- **YZM** `0x3a2c4aae…`: source-verified `AccountableAsyncRedeemVault`; asset = USDC; `strategy()` = `0xcb9c1fbf1b8fcd71a70a1a6551dcaaf9f7029c19` (129-byte unverified contract); `sharePrice()` ~1.074048e36 / `convertToAssets(1e6)` ~1,074,048. `VaultAggregator` `0xae3e9d…` multiplies USDC price by this rate.
-- **hyAUSD** `0xad663ac84052b52be4ed1b27ba416505e84a00bf`: source-verified exact `LendingOptimizer`; asset = AUSD; `totalAssets = 6,156,630,940,194`, `totalSupply = 5,995,209,856,058`, `convertToAssets(1e6)` ~1,026,925. `VaultAggregator` `0x0159b4…` multiplies AUSD price by this rate. `LendingOptimizer` accounting uses cached exchange rate/high-watermark; `skim()` exists, but donation path was not found in reviewed source.
-- **aguaUSDCgc** `0x2abc4225…`: source-verified `OpportunityOVault` (51 verified functions) with `cumulativeRateFactor`, `currentRate`, `apy`, `setRate` (role-gated), `requestRedemption`, `deposit`, `convertToAssets`; its asset is USDC, but the oracle path is the custom 3,892-byte feed, not `VaultAggregator`. Verify whether `setRate`/rate-factor updates are role-only and whether `currentRate` can be moved by deposits/redemptions.
+- **vUSD** `0x8d3f9f9e…`: source-verified `AccountableAsyncRedeemVault`; asset = AUSD; `strategy()` = `0x8dCE15fc6a98484C995Fc702cBfBdA14A30454af`, a 130-byte ERC-1967 proxy pointing to Sourcify-verified implementation `0x62D83E8d579EC3b5911f29e02c70f4130092EdD1` (`AccountableOpenTerm`). On-chain state: `dvnPublisher = 0`, `priceOracle = 0`, `proofSigner = 0`, `safetyModule = 0`, `loanState = 3` (ongoing), `paused = false`. `publishRate` is callable only by `dvnPublisher` (zero), `rollbackRate` is operations-admin-only, and `_sharePrice` uses time-based `_previewAccruedInterest()` plus vault `totalAssets`/`totalSupply`. No permissionless valuation-spike path found. `sharePrice()` ~1.060105493e36 precision / `convertToAssets(1e6)` ~1,060,105; `VaultAggregator` `0xda13c3…` multiplies AUSD price by this rate.
+- **YZM** `0x3a2c4aae…`: source-verified `AccountableAsyncRedeemVault`; asset = USDC; `strategy()` = `0xCb9c1Fbf1b8Fcd71a70A1A6551dcaaF9f7029c19`, a 130-byte ERC-1967 proxy to Sourcify-verified implementation `0x12d64B686B67F2321BDe649DF69180Af24027906` (`AccountableOpenTermYuzuV1`). On-chain state: `priceOracle = 0`, `proofSigner = 0`, `safetyModule = 0`, `loanState = 3`, `paused = false`; this implementation does not expose `dvnPublisher()` / `publishRate()` on the selector surface. `_sharePrice` uses `_scaleFactorNet` or vault asset-share ratio; `_accrueInterest()` applies linear time-based interest and delinquency penalty. No unprivileged valuation write found. `sharePrice()` ~1.074048e36 / `convertToAssets(1e6)` ~1,074,048; `VaultAggregator` `0xae3e9d…` multiplies USDC price by this rate.
+- **hyAUSD** `0xad663ac84052b52be4ed1b27ba416505e84a00bf`: source-verified exact `LendingOptimizer`; asset = AUSD; `totalAssets = 6,156,630,940,194`, `totalSupply = 5,995,209,856,058`, `convertToAssets(1e6)` ~1,026,925. `VaultAggregator` `0x0159b4…` multiplies AUSD price by this rate. `LendingOptimizer` accounting uses cached exchange rate/high-watermark; `_totalAssets` excludes direct underlying donations, and pending cToken vesting is not retroactively exploitable. Its cToken wrapper disables borrowing/flash loans of hyAUSD, and Curvance hyAUSD collateral exposure is only ~$36.7k total supply / ~$36.7k posted collateral with no hAUSD debt.
+- **aguaUSDCgc** `0x2abc4225…`: source-verified `OpportunityOVault` with `cumulativeRateFactor`, `currentRate`, `apy`, `setRate`, `requestRedemption`, `deposit`, `convertToAssets`; its asset is USDC, but the oracle path is the custom Chronicle Scribe feed, not `VaultAggregator`. Accounting is rate-factor-based and unaffected by direct USDC donations; `setRate` and admin functions are role-gated (`adminWithdraw` has no timelock/cap but is `ADMIN_ROLE`-only). Cross-chain `OAppReceiver.lzReceive` verifies `_origin.sender == _getPeerOrRevert(_origin.srcEid)` before delegating to `OpportunityOVault._lzReceive`; `_handleStateSync` runs only for messages >64 bytes and is nonce-bounded. `peers(30101) = 0xa98b4a70e17e55045cde4972b95bc2e8cec22a0f`, `configuredPeers(30101) = 1`, and `lastSyncNonce(30101, 0/1/2/3) = 2/0/36/19`; no unprivileged state-sync or rate-manipulation path found.
 - **AUSD** `0x00000000efe302beaa2b3e6e1b18d08d69a9012a`: source-verified `AgoraDollarErc1967Proxy`; underlying AUSD/USD OCR2 feed is `0x253c9599…`.
-- **wsrUSD** `0x4809010926aec940b550d34a46a52739f996d75d`: source-verified `WsrusdOft` (LayerZero OFT wrapper); feed is the custom 3,892-byte OSM path above, not a verified ERC4626 VaultAggregator.
-- **strUSD** `0x683fb58ee77172626d5b49087ddac71ef7825d20`: source-verified `StakedTrUSDL2`; feed is Redstone CombinedAggregator above.
+- **wsrUSD** `0x4809010926aec940b550d34a46a52739f996d75d`: source-verified `WsrusdOft` (LayerZero OFT wrapper); feed is the custom Chronicle Scribe path above, not a `VaultAggregator`.
+- **strUSD** `0x683fb58ee77172626d5b49087ddac71ef7825d20`: source-verified `StakedTrUSDL2`; feed is the Redstone-backed `CombinedAggregator` above.
 
 ## 7. Already checked / killed hypotheses
 
-- **AUSD/USDC static guard cap:** AUSD and USDC adaptor guards are static with `basePrice = 1.0e18`, `minPrice = 0.95e18`. Any upward feed move is clamped at $1.00 and a move below $0.95 returns a pricing error/zero; the underlying AUSD/USD and USDC/USD feeds are OCR2 push feeds, not permissionless AMMs. This reduces simple primary-leg depeg/upward manipulation on the two largest debt assets.
-- **Donation-inflated ERC4626 share price on reviewed cTokens/vaults:** no raw-balance-based share price found in `BaseCToken` / `LendingOptimizer`; accounting uses cached exchange rates / stored totals; hooks are permissioned; `skim()` excludes donations. Still open for unverified 129-byte strategy contracts and `OpportunityOVault` rate logic.
-- **Known Chainlink OCR2 feeds are push/authorized:** all 16 top-level 9,570-byte proxies resolve to OCR2 aggregator code (22,336/23,185 bytes, `typeAndVersion()`, `minAnswer()`, `maxAnswer()`, `getBilling()`, `getTransmitters()`, `hasAccess()`, owner `0x73877fe3…`); no permissionless price-write surface was evident. This clears the direct OCR2 feeds as flash-loan-manipulable sources absent key compromise.
+- **AUSD/USDC static guard cap:** AUSD and USDC adaptor guards are static with `basePrice = 1.0e18`, `minPrice = 0.95e18`. Any upward feed move is clamped at $1.00 and a move below $0.95 returns a pricing error/zero; the underlying AUSD/USD and USDC/USD feeds are OCR2 push feeds, not permissionless AMMs. This blocks simple primary-leg depeg/upward manipulation on the two largest debt assets.
+- **Donation-inflated share price:** no raw-balance-based share price found in `BaseCToken`, `LendingOptimizer`, `AccountableOpenTerm`/`AccountableOpenTermYuzuV1`, or `OpportunityOVault`; accounting is stored/cached, rate-factor-based, or time-based, direct token donations do not move the oracle output, and hooks/rate setters are permissioned. This clears the donation vector on all reviewed vault/strategy surfaces.
+- **Chainlink OCR2 feeds are push/authorized:** all 16 top-level 9,571-byte `AggregatorProxy` feeds resolve to OCR2 aggregators (22,336/23,185 bytes, `typeAndVersion()`, `minAnswer()`, `maxAnswer()`, `getBilling()`, `getTransmitters()`, `hasAccess()`, owner `0x73877fe3…`); no permissionless price-write surface was found. This clears direct OCR2 feeds as flash-loan-manipulable sources absent key compromise.
+- **Composed secondary OCR2 feeds are push/authorized:** `savUSD`, `syzUSD`, `earnAUSD`, and `ezETH` secondary legs are 9,571-byte Chainlink proxies over 22,337-byte `AccessControlledOCR2Aggregator 1.0.0` contracts with 10 transmitters and owner `0x73877fe3…`; not direct ERC4626 views. The secondary `pg` guards and adaptor-level guards were checked for bypass; no manipulable source or guard bypass was found.
+- **Redstone `strUSD` legs are signature/whitelist gated:** the 2,227-byte per-feed wrappers read `MonadMultiFeedAdapterWithoutRoundsWithReferenceV2` (`0x22d476…`), which combines main adapter `0x368eE51E…` and reference adapter `0x98DC6E90…`. Both adapters require `getUniqueSignersThreshold() = 3`; main restricts updaters to a whitelist and reverts `InvalidLastUpdateDetails` for both feed IDs, so the wrapper currently returns reference values (`trUSD = 1.00000000e8`, `strUSD = 1.05000610e8`). Unprivileged `updateDataFeedsValuesPartial` calls revert (`0xe7764c9e`) and no unsigned/arbitrary write path was found.
+- **Chronicle Scribe custom feeds are quorum/auth gated:** `wsrUSD` and `aguaUSDCgc` feeds are toll-gated wrappers over Scribe contracts with `bar = 13`; `poke` requires a valid aggregate Schnorr signature over `(wat, val, age)` with strictly monotonic age and rejects future ages. `lift`/`drop`/`setBar`/`setScribe`/authority updates resolve to Timelocks/Safes/EOAs with no public mutation path.
+- **Static feeds are fixed-answer and not overvalued:** `sAUSD` (`1.005088…` vs `convertToAssets ≈ 1.005272`), `loAZND` (`1.0` vs `convertToAssets ≈ 1.037531`), and `muBOND` (`1.05367719`) are immutable static feeds below or matching reviewed token NAV, with tiny Curvance exposure and market pauses on mint/borrow legs. No overvaluation path was found.
+- **`OpportunityOVault` cross-chain state sync is peer-authenticated:** `OAppReceiver.lzReceive` enforces `_origin.sender == _getPeerOrRevert(_origin.srcEid)` before delegating; `_handleStateSync` is nonce-bounded and only invoked for messages >64 bytes. `peers(30101) = 0xa98b4a70…`, `configuredPeers(30101) = 1`; no unprivileged sync path was found.
 - **Single-adaptor fallback assumption:** all assets currently use one adaptor; there is no live second adaptor to fall back to. Staleness/error handling is therefore a fail-stop rather than a fallback path.
-- **Near-stale OCR2 legs:** at snapshot, `EarnAUSD/AUSD` (`updatedAt 1797871692`), `SAVUSD/AVUSD` (`1797879333`), `EZETH/ETH` (`1797879214`), `SYZUSD/YZUSD` (`1797879568`), and `YZUSD/USD` (`1797879568`) were ~21.6–23.8h old vs `86520s` heartbeat. This is not itself an exploit; watch for stale/error transitions and whether CombinedAggregator/adaptor behavior at the boundary can be abused.
+- **Near-stale OCR2 secondary legs:** at block `133080087` (timestamp `1797962395`), secondary feed ages were `savUSD` 83,062s, `syzUSD` 83,309s, `earnAUSD` 4,301s, and `ezETH` 83,181s against the `86,520s` heartbeat — roughly 53–58 minutes from expiry for three of the four. Near-expiry is a liveness/fail-stop boundary, not a manipulation vector; `earnAUSD` was refreshed recently (`updatedAt = 1797958094`).
 
-## 8. Open leads (ordered by audit value)
+## 8. Residual open items / monitoring (no confirmed candidate)
 
-1. **Custom `wsrUSD` / `aguaUSDCgc` 3,892-byte OSM feeds (P08/P06/P04):** resolve the 24-feed list and `0xceed3ef2` source function; determine signer/threshold, allowed `poke`/`lift`/`drop` callers, whether `setScribe`/`setBar`/feed registration requires governance/timelock, and whether reads can be made stale or replayed. Highest priority because `wsrUSD` alone is ~$65.6M collateral and both feeds guard large positions.
-2. **`wsrUSD` source/rate derivation (P04/P07):** identify what economic value the 24-feed median/scribe reads for `WSRUSD/USDC`; verify it cannot be manipulated by wsrUSD transfers/deposits or OFT cross-chain state, and verify decimals/direction (`USDC` vs `USD`) match the asset.
-3. **`vUSD` / `YZM` 129-byte strategy contracts (P04/P05):** identify implementation/ABI and check `sharePrice`/`accruedAssets` update paths, reentrancy at read time, and whether anyone can force a strategy valuation spike before a borrow/liquidation. These vaults represent ~$26.2M + ~$0.16M collateral.
-4. **`savUSD` / `ezETH` / `syzUSD` / `strUSD` CombinedAggregator secondary legs (P04/P07):** verify the proxy → OCR2 secondary feeds are canonical, check decimals and `pg` edge cases (`ips` growth, static vs dynamic, min/base price validation), and confirm the guard cannot be bypassed by moving the primary leg while the secondary remains in bounds.
-5. **`aguaUSDCgc` Oracle/OpportunityOVault rate path (P04/P08):** verify `setRate`/role permissions and whether `currentRate` or `cumulativeRateFactor` can be affected by `deposit`/`requestRedemption`/cross-chain OFT messages; compare feed answer with `convertToAssets`.
-6. **`hyAUSD` LendingOptimizer `rebalance`/`skim`/exchange-rate interactions (P04/P13):** check whether market approvals, reallocation, or high-watermark fee updates can move `convertToAssets` within the VaultAggregator guard and create borrow capacity.
-7. **Pendle PT discount vs live market price (P04/P07):** check all six PT feeds for expiry/time arithmetic and whether an attacker can exploit discount/expiry mismatch or a PT depeg; current PT exposures are small (~$2.1M total, mostly PT-USDat).
-8. **Market-level guard/cap/LTV check (P12/P11):** for every feed candidate, evaluate whether collateral factors, collateral caps, debt caps, and paused flags bound extraction below attack cost. Compute final cost/gain with Monad liquidity and flash-loan fees.
+1. **Redstone reference leg freshness:** the wrapper `0x22d476…` currently reads reference `0x98DC6E90…` while main `0x368eE51E…` reverts `InvalidLastUpdateDetails`. Reference `getLastUpdateDetails` values are fresh in the latest probe (`blockTs = 1797961182`). Reference implementation `0xe94c9f9a…` is not Sourcify-verified; selectors and behavior were mapped through signature DB and on-chain calls. Monitor wrapper fallback/revert behavior if reference ages out or main recovers.
+2. **Secondary OCR2 freshness boundary:** `savUSD`, `syzUSD`, and `ezETH` secondary legs were ~83.1k–83.3k seconds old against the `86,520s` heartbeat. Observe whether stale-feed revert/handling creates any liquidatable-state or oracle-error gap exploitable with positions; currently no proven gain exceeds cost.
+3. **Unverified token implementations behind static feeds:** `sAUSD`, `loAZND`, and `muBOND` token implementations are not Sourcify-verified and were reviewed from bytecode/selectors. Exposures are tiny (~$127, ~$2.5k, ~$16.1k) with mint/borrow pauses and no debt; no overvaluation found.
+4. **`PT-USDat-14JAN2027` backing assumption:** `PendlePTAggregator` prices USDat using `PYUSD/USD`, based on Saturn documentation that USDat is 100% backed by PYUSDx managed against PYUSD reserves. This is a plausible backing proxy, not a confirmed feed mismatch; no exploitable discount/time arithmetic divergence was demonstrated.
+5. **Market-level economics:** if any new feed-write/liveness path emerges, the remaining work is to compute exact caps/LTV/pool-depth cost vs gain on the live market set before reporting. Absent such a path, no PoC is warranted.
 
-## 9. Next-session checklist
+## 9. Verification checklist (completed)
 
-### Step A — finish custom feed authorization map
-- Read full disassembly of the 8,685-byte source contracts `0x7f4824…` and `0xf4ac7b…` (both share the 24-feed/bar=13 layout), enumerate selectors and storage slots (`wards`/`authed`/`tolled`/`bud`/`bar`/`feeds`/`scribe`), identify selector `0xceed3ef2`, and test eth_calls from non-allowlisted senders to each mutation function.
-- Inspect `watch`/`wat`/feed list contents: identify which of the 24 feeds supply `WSRUSD/USDC` and `AGUAUSDCGC/USD`, their source types, update cadence, and whether any is manipulable or stale.
-- Check whether `poke` has an unauthenticated path or whether signatures are bound to chainid/nonce/feed/round and threshold.
-
-### Step B — strategy/rate contracts
-- Resolve `strategy()` targets `0x8dce15fc…` and `0xcb9c1fbf…` (129 bytes; likely proxy/minimal runtime) via `eth_getCode` / storage / implementation slots, and check `sharePrice`/`accruedAssets` call permissioning and update mechanics.
-- Inspect `OpportunityOVault` (`0x2abc42…`) role holders for `ADMIN_ROLE`, `setRate`, `cap`, and cross-chain `lzReceive`/OFT accounting; verify `cumulativeRateFactor` changes only via authorized role or organic yield.
-- Check `LendingOptimizer` `hyAUSD` `exchangeRate`, `exchangeRateHighWatermark`, `accrueIfNeeded`, `rebalance`, and `skim` for manipulation paths.
-
-### Step C — live guard/staleness + exposure simulation
-- Re-probe `priceGuards` and `CombinedAggregator.pg` at current block and compute exact guarded min/max at `block.timestamp`; check whether any guard is currently near binding or whether `ips`/`basePrice` can be outrun by a rate spike.
-- Monitor feed `updatedAt` vs heartbeat boundaries (`86520s` for 24h-class feeds, `3720s` for 1h-class feeds) and check OracleManager/adaptor behavior when a feed is stale or reverts (hadError, zero answer, market pause).
-- Build final economics per candidate using actual Monad pool depth, available borrow liquidity by market, collateral/debt caps, LTV/liquidation thresholds, and flash-loan costs.
-
-### Step D — proof-of-concept
-- If any candidate is economically profitable, write a Foundry fork test against a pinned Monad block under `test/` (no protocol source changes) implementing the full atomic or multi-block sequence, flash loan repayment, and net-profit assertion.
-- Until a passing PoC exists, keep the audit status as discovery/mechanism mapping with no confirmed finding.
+- **Custom feed authorization:** full Scribe selector/storage review completed; `poke` Schnorr quorum/age checks and `lift`/`drop`/`setBar`/`setScribe` authority graph mapped to Timelocks/Safes/EOAs; toll-gating confirmed.
+- **Strategy/rate contracts:** `vUSD`/`YZM` strategy proxies resolved to verified `AccountableOpenTerm` implementations with time-based accrual and zero/disabled publisher/oracle/signer fields; `OpportunityOVault` rate-factor accounting and cross-chain peer/nonce checks verified; `LendingOptimizer` donation exclusion and paused/borrow-disabled wrapper verified.
+- **Guard/staleness behavior:** live `priceGuards`, secondary `pg`, heartbeat windows, pause states, and `actionsPaused` ordering were re-probed and documented; no guard bypass or boundary attack was found.
+- **Proof-of-concept gate:** Foundry (`forge`/`cast`/`anvil`/`solc`) is not installed here, so no fork test was compiled or run; no economically viable candidate exists to justify a PoC. Keep status as discovery/mechanism mapping with no confirmed finding.
 
 ## 10. Relevant local files and commands
 
@@ -242,9 +245,11 @@ Market pause states vary. Fully paused markets in the snapshot include MM4 (`apr
 - Complete live snapshot: `/tmp/opencode/discovery/curvance_live.json`
 - Human summary: `/tmp/opencode/discovery/summary.txt`
 - Aggregator/feed deep probe: `/tmp/opencode/discovery/deep_probe.json`
+- Feed graph/secondary metadata probe: `/tmp/opencode/discovery/feed_graph_probe.json`
 - Feed bytecode fingerprints: `/tmp/opencode/discovery/feed_fingerprints.json`
-- wsrUSD 3,892-byte disassembly: `/tmp/opencode/discovery/feed3892_full.asm`
+- wsrUSD 3,893-byte disassembly: `/tmp/opencode/discovery/feed3892_full.asm`
 - Sourcify results: `/tmp/opencode/discovery/sourcify_status.txt`, `/tmp/opencode/discovery/sourcify/`
+- Redstone Sourcify sources: `/tmp/opencode/discovery/sourcify_redstone/`
 - Verified vault sources: `/tmp/opencode/discovery/sources/AccountableAsyncRedeemVault.sol`, `AccountableVault.sol`, `oppovault_agua/src__OpportunityOVault.sol`
 - Local Monad RPC via eRPC: `http://127.0.0.1:4000/main/evm/143` (chainId 143)
 - Rules: read-only on protocol source; no mainnet transactions; every confirmed finding requires a fork PoC and economics.
