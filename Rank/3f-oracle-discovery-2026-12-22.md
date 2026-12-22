@@ -1,11 +1,13 @@
 # Oracle-Manipulation Discovery Report
-**Snapshot:** 2026-12-22T18:14:08Z — current DefiLlama dataset (9,323 protocols; 1,236 with oracle metadata; 83 nonstandard price-consumer candidates after filtering) plus read-only live probes across Ethereum, Arbitrum, Base, Berachain, Mantle, X Layer, Gnosis, Polygon, BSC, and Tron.
+**Snapshot:** 2026-12-22T18:14:08Z — current DefiLlama dataset (9,323 protocols; 1,236 with oracle metadata; 83 nonstandard price-consumer candidates after filtering) plus read-only live probes across the relevant chains.
 
-**Status:** No High-confidence candidate and **no confirmed exploitable finding**. All candidates remain discovery-stage; confidence below means "worth a full audit," not "exploitable."
+**Status:** No High-confidence candidate and **no confirmed exploitable finding**. Both remaining candidates are discovery-stage; confidence below means "worth a full audit," not "exploitable."
 
 **Selected target for the next full audit:** **3F** (Medium confidence).
 
 **Excluded as previously audited:** Frankencoin, 40 Acres, Curvance, Cap, Curve LlamaLend (+ V2), HyperLend.
+
+**Note:** Low-confidence candidates were screened out and are intentionally omitted from this Rank brief.
 
 **Constraints observed:** Read-only source review and on-chain calls only. No transactions sent, no protocol source modified. Foundry (`forge`/`cast`/`anvil`/`solc`) is not installed in this environment, so no fork PoC was compiled or run.
 
@@ -17,16 +19,6 @@
 |---|---|---|---|---|---|
 | 1 | **3F** | $63.4m; Ethereum, Base | **Medium** | P06/P08/P04, cross P07 | Custom Morpho oracles: manual, stale `wmGLO` feed with no staleness check; dynamic CDO `virtualPrice` oracle and unverified `wFalconX` wrapper; wJAAA/wUSCC feeds and 1:1 wrappers resolved as checked. |
 | 2 | **JustLend V1 / sTRX** | $2.55b + $2.77b; Tron | **Medium** | P08/P06 | Single poster EOA controls price updates with 10% `maxSwing` and 600-block periods. Live prices near market; requires poster-key compromise/admin failure, not an attacker-manipulable source. |
-| 3 | **Dolomite** | $18.6m; 6 chains, 171 markets | **Low** | P02/P04/P07/P08/P13 | Many custom/manual oracle surfaces, but active-market prices are within ~1% of reference, closing markets are supply-capped at `maxWei=1`, TWAP oracles use `observe`, and ERC4626 donation is economically negative. |
-| 4 | **BiFi** | $4.71m | **Low** | P06/P08 | `oracleProxy` and `bscChainlinkOracle` read feeds without staleness checks; owner can replace feeds. Live feed configuration and active-market exposure not fully verified; small TVL. |
-| 5 | **Angle** | $1.45m | **Low** | P03/P06/P07 | Pendle PT oracle uses verified Pendle PY TWAP with a 15-minute minimum and economical lower bound; Chainlink oracle checks stale periods. No spot-manipulation path found; small TVL. |
-| 6 | **Sky Lending** | $4.30b; Ethereum | **Low** | Metadata triage | Chronicle plus internal fixed-ratio/fee LitePSM. No accessible manipulable price→value path identified, but not code-verified in this pass. |
-| 7 | **RealT RMM V2** | $28.9m; Gnosis | **Low** | P07/P13 | RTW/REUSD feeds are fixed `1e8` aggregators, updates role-gated, all borrowing-enabled bits are `0`; Reental transfers are whitelist-gated. |
-| 8 | **Resupply** | $30.9m | **Low** | P04/P10 | 22 pairs, 21 use `BasicVaultOracle`, max LTV 95%. Donating to Curve `cvcrvUSD` can raise share price, but attacker loses at least ~5% of donated capital and cannot recover donation without shares; Fraxlend `ffrxUSD` accounting-based. |
-| 9 | **RNT Lend** | $20.7m | **Low** | P07/P13 | 109 reserves; only USDT0/USDC borrowing-enabled and both LTV `0`; 108 RWA reserves at 75% LTV use static $100/~$107 feeds wrapping EUR/USD; token transfers whitelist-gated. |
-| 10 | **Fira** | $36.5m | **Low** | P04/P06/P07 | Fixed markets matured as of 2026-12-22. Variable markets use `FiraSolvencyOracle` comparing `exchangeRate()` to `bcIndexStored()`/`firstBCIndex` and revert on zero index; no deployed `BCLpOracle` path. |
-
-**Screened, not ranked:** Liquid Collective, MetalX Lending, Brickken, Folks Finance Lending, xALGO, Kava Lend, Lido Lend. These had no accessible manipulable price→value path in available source/live data; several are non-EVM or metadata-only.
 
 ---
 
@@ -72,64 +64,12 @@ Resolved code evidence:
 
 ---
 
-## Additional evidence on lower-ranked candidates
-
-### Dolomite
-
-- 171 markets enumerated: Ethereum 23, Arbitrum 78, Base 1, Berachain 48, Mantle 16, X Layer 5.
-- Active market prices were cross-checked against current DefiLlama prices. Largest observed discrepancies were roughly 1% (e.g., Berachain `rUSD` oracle `0.99978` vs ~`0.98957`, with an 8.7% margin premium), below effective LTV/margin constraints.
-- Closing markets return `maxWei = (true, 1)` via `getMarketMaxWei`, while existing supply is above 1 wei. Verified `OperationImpl._verifyFinalState` enforces `totalSupplyWei <= maxWei`, so no new supply is possible even for closing markets. Examples: `dfsGLP`, `mGLP`, `dplvGLP`, `djUSDC`, `MIM`, `dYT-GLP-28MAR2024`.
-- `TestPriceOracleForAdmin` is owner/admin-controlled, but its affected markets are closing/capped.
-- `PancakeV3PriceOracleWithModifiers`, `RamsesCLPriceOracle`, and `TWAPPriceOracleV2` use `observe()`/`consult()` TWAP logic rather than `slot0` spot reads.
-- ERC4626 donation on `stcUSD` is economically negative: existing supply ~43.3m and totalAssets ~47.48m, so the attacker cannot recover enough donation through collateral borrowing.
-- Unverified chain-specific oracles remain: Berachain oracle `0x622c8d85f0197efd2e4730ad5d78cf39c715b49d`, custom `0x9786…` pol-rUSD oracle, and X Layer oracle `0xb5995593302979dd399f902f37063ac1805139fe`.
-
-### BiFi
-
-- `contracts/oracle/oracleProxy.sol` maps token IDs to Chainlink-style feeds with optional price conversion, has no staleness check, and allows the owner to replace feeds via `setOracleFeed`.
-- `bscChainlinkOracle.sol` reads `latestRoundData()` directly without freshness validation.
-- `tokenManager.sol` consumes `oracleProxy.getTokenPrice(handlerID)` for collateral valuation.
-- No attacker-manipulable market source was identified; the concern is owner/feed configuration and missing staleness checks. Live feed wiring was not exhaustively verified.
-
-### Angle
-
-- `BaseOraclePTPendle` uses `PendlePYOracleLib` TWAP with `twapDuration >= 15 minutes`, takes the minimum of the TWAP price and an economical PT lower-bound price, and caps `_detectHackRatio()` at `BASE_18`.
-- `OracleChainlinkMulti` uses multiple Chainlink feeds with stale-period checks.
-- No obvious manipulable spot-price path found; small TVL.
-
-### Resupply
-
-- 22 pairs; 21 use `BasicVaultOracle` `0xa346…`; one zero-oracle dust pair; all max LTV `95000` (95%).
-- Curve `cvcrvUSD` share price can be increased by direct donation, but at 95% max LTV the attacker loses at least ~5% of donated capital and cannot recover the donation without owning shares.
-- Fraxlend `ffrxUSD` `totalAssets` is accounting-based.
-
-### RNT Lend
-
-- 109 reserves; only USDT0/USDC are borrowing-enabled, and both have LTV `0`.
-- 108 Reental RWA reserves have LTV `7500` (75%). 53 use static `$100` feeds; 54 use ~`$107` feeds wrapping EUR/USD `EACAggregatorProxy`.
-- Reental token transfers are whitelist-gated via `0x9904ea50…`. Most oracle/feed beacon implementations are unverified on Sourcify.
-
-### RealT RMM V2
-
-- Pool proxy `0xFb9b496519fCa8473fba1af0850B6B8F476BFdB3` → `PoolV2` impl `0xD9Cf63C4120dC195e2Eb9B7133F31c80807D6833`; oracle `0xb4AE809Ad7CEB7e5B579dEdD0De7c213aD5AB516`.
-- RTW/REUSD feeds are fixed `1e8` aggregators, RTW `0xd3DFf217818b4F33eB38a243158FBeD2BBB029D3`, aRTW `0xf3220cd8f66aeb86fc2a82502977eab4bfd2f647`.
-- Reserves: WXDAI LTV `7500`/LT `8000`; USDC `8000`/`8500`; RTW `6000`/`7000`; REUSD `0`/`0`. All borrowing-enabled bits are `0`.
-
-### Fira
-
-- Deployment docs and verified Sourcify sources confirm variable markets use `FiraSolvencyOracle`, comparing `FW.exchangeRate()` against `CT.bcIndexStored()` (or `firstBCIndex` post-expiry), reverting with `FWFullWipeout` when `fwIndex` is zero and supply exists.
-- Deployed variable/fixed markets do not use `BCLpOracle`.
-- Fixed markets matured as of 2026-12-22.
-
----
-
 ## Key unknowns / blockers
 
 - **Foundry unavailable:** `forge`, `cast`, `anvil`, and `solc` are not installed; no PoC was compiled or run. Every item remains unverified by fork test.
-- **Unverified contracts:** 3F wFalconX wrapper implementation `0xC59c1aA780b604199f075B08b56D2aF4f903497d`; Dolomite Berachain oracle `0x622c8d85f0197efd2e4730ad5d78cf39c715b49d`, custom `0x9786…` pol-rUSD oracle, and X Layer oracle `0xb5995593302979dd399f902f37063ac1805139fe`; several RNT implementation/beacon contracts.
-- **Incomplete live configuration:** 3F wmGLO role holder, wUSCC OCR2 access-controller ownership/signers, and full wFalconX CDO epoch behavior; Angle/BiFi live feed wiring; JustLend active-market collateral factors.
-- **Metadata-only candidates:** Sky Lending, Liquid Collective, MetalX, Brickken, Folks Finance, xALGO, Kava Lend were not fully code-verified.
-- Public RPCs rate-limit batched calls and occasionally returned transient errors on Berachain; some Dolomite source checks are incomplete.
+- **3F unknowns:** wmGLO role holder and update cadence; wUSCC OCR2 access-controller ownership/signers; full wFalconX CDO epoch behavior and the unverified wrapper implementation `0xC59c1aA780b604199f075B08b56D2aF4f903497d`.
+- **JustLend unknowns:** full active-market collateral factors and governance/multisig arrangements around the poster role.
+- Public RPCs rate-limit batched calls and occasionally return transient errors.
 
 ---
 
