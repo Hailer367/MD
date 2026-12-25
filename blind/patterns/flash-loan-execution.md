@@ -8,9 +8,12 @@ oracle manipulation.
 
 **Relevance varies by mechanism.** Spot, concentrated-liquidity, LP/vault-share,
 read-only-reentrancy, order-book/internal-AMM, reward, perp, and accounting paths can be
-atomic when the price updates synchronously. Stale/frozen feeds, misconfiguration, and
-update-authority bugs usually work without borrowed capital; do not force a flash-loan
-story onto them. Judge each candidate by actual atomicity and economics.
+atomic when the price updates synchronously. Other paths — direct donation/receipt-token
+exchange-rate inflation, multi-block thin-market price pressure, staged capital
+accumulation, branded/push feeds tracking shallow venues, stale/frozen feeds,
+misconfiguration, and update-authority bugs — often work with held capital or without a
+flash loan; do not force a flash-loan story onto them. Atomic and staged/multi-block
+execution are both valid; judge each candidate by actual economics and execution shape.
 
 ---
 
@@ -29,8 +32,10 @@ All five must hold:
 5. **Net profit > 0** after loan premium, swap fees round-trip, slippage, and gas.
 
 If the attack needs the manipulated price to persist across blocks, label it a
-**capital-locked / multi-block** attack, not a flash-loan exploit. It may still be real,
-but it is lower priority if your goal is atomic flash-loan paths.
+**capital-locked / multi-block** attack, not a flash-loan exploit. It may still be real
+and equally valid; evaluate its staged sequence and economics with the same rigor using
+`AGENTS.md`. This lens only describes the atomic case and should not be used to discard
+multi-block paths.
 
 ---
 
@@ -118,6 +123,9 @@ back into the protocol.
    - per-block / per-account caps, borrow caps, or market pause;
    - fixed oracle snapshot updated after the callback (or only once per block/epoch);
    - the consumer requires a state transition that cannot finish before repayment.
+   If a blocker applies, do **not** discard the candidate: re-evaluate it as a staged or
+   multi-block path (held capital, position buildup, donation, or wait for a push-oracle
+   update) and model those economics.
 8. **Write the flash-loan PoC** (or mark `unverified` if no RPC/Foundry), and assert the
    attacker's ending balance exceeds the starting balance after repayment.
 
@@ -207,16 +215,16 @@ PoC that only approves the wrong lender will revert.
 | **P01 AMM spot** | **Core.** Borrow → swap → consumer → reverse swap → repay. | Pool depth vs protocol liquidity, round-trip fee, fake/new pairs, sync/burn helpers. |
 | **P02 CL slot0/tick** | **Core.** One-tx swap moves `sqrtPriceX96`/tick. | Active liquidity/tick range, fee tier, LP mint/burn valuation, missing bounds. |
 | **P03 TWAP flaws** | **Conditional.** Full multi-block TWAP resists atomic loans; short window/spot fallback/cardinality failure can be atomic. | Window length, observation history, who can write observations, spot fallback. |
-| **P04 LP/vault/NAV** | **Core.** Flash imbalance/donation changes share price. | Whether share price uses raw balances, lock/fee on exit, deposit vs redeem timing. |
+| **P04 LP/vault/lending share** | **Core when atomic; staged otherwise.** Flash imbalance/donation changes share price; direct donation to a receipt token and thin-market price moves are often multi-block. | Whether share/exchange rate uses raw balances, mint-only caps, collateral valuation, lock/fee, deposit vs redeem timing. |
 | **P05 Read-only reentrancy** | **Core.** Flash loan funds pool exit, callback reads transient view. | Callback reachability, source pool lock state, whether victim reads during callback. |
 | **P06 Stale/frozen oracle** | Usually **not** caused by a flash loan; flash capital only amplifies an already-wrong/frozen price or loops extraction. | Freshness bounds, borrow caps, repeatability. Not a typical flash-only bug. |
 | **P07 Oracle misconfiguration** | Usually **no flash loan needed** (wrong feed/decimals/rate = free money); flash loan can amplify if caps limit extraction. | Config path, reachable asset, caps. Do not force a flash-loan narrative. |
 | **P08 Update authority/signer** | Usually key/signature/authority, not a flash loan. Flash-funded voting/governance can matter if price update is atomic and attacker-triggerable. | Whether update is in the same tx/callback and signature/access checks. |
 | **P09 Off-chain/order-book/vAMM** | **Conditional/strong.** Flash loan skews vAMM or same-block fills/midpoint if price updates synchronously. | Update timing, BBO/TWAP/deviation limits, self-trade, order-fill oracle freshness. |
-| **P10 Thin liquidity** | **High when a thin market is the price source — usually primary P01.** Few-source/median/outlier or key/config issues often need multi-block or capital-locked moves. | Pool depth vs extractable value, source count/median/outlier logic. |
+| **P10 Thin liquidity / price formation** | **High when a thin market is the price source — usually primary P01.** Branded/push feeds tracking thin venues, few-source/median/outlier, or staged pressure often need multi-block or capital-locked moves. | Pool depth vs extractable value, how the price is formed, source count/median/outlier logic, caps vs depth. |
 | **P11 Reward/payout/interest** | **Core.** Flash pump → claim/record principal → reverse → repay. | Cooldowns, per-block caps, repeat loops, formula uses spot vs snapshot. |
 | **P12 Perp/options/liquidation** | **Core/conditional.** Flash-move mark/settlement price, open/close same tx, liquidation cascade. | Oracle update timing, OI/leverage caps, settlement staleness, bad-debt limits. |
-| **P13 Accounting edge cases** | **Strong.** Flash funds sync/burn/duplicate-entry loops atomically. | Repeatability, snapshot ordering, fee-on-transfer/burn behavior, path/token validation. |
+| **P13 Accounting edge cases** | **Strong.** Flash funds sync/burn/duplicate-entry loops atomically; cap-bypass/donation paths may be atomic or staged. | Repeatability, snapshot ordering, fee-on-transfer/burn behavior, path/token validation, cap coverage, receipt-token exchange-rate accounting. |
 
 ---
 
