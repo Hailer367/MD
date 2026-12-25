@@ -49,7 +49,7 @@ PATTERNS = {
     "P01": ("AMM Spot Reserve Price", "P01-amm-spot-price.md"),
     "P02": ("Concentrated-Liquidity slot0 / Tick", "P02-concentrated-liquidity-slot0.md"),
     "P03": ("TWAP Construction Flaws", "P03-twap-flaws.md"),
-    "P04": ("LP / Vault Share / NAV Valuation & Donation", "P04-lp-vault-share-valuation.md"),
+    "P04": ("Share / Receipt / NAV / Conversion-Rate Valuation & Donation", "P04-share-receipt-valuation.md"),
     "P05": ("Read-Only Reentrancy in Price Paths", "P05-readonly-reentrancy.md"),
     "P06": ("Stale / Frozen Oracle & Freshness", "P06-stale-frozen-oracle.md"),
     "P07": ("Oracle Misconfiguration", "P07-oracle-misconfiguration.md"),

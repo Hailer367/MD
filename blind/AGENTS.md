@@ -24,6 +24,30 @@ answers for specific protocols.
 
 ---
 
+## Mandatory first pass — valuation surface
+
+Do this before deep-diving any oracle adapter, wrapper bytecode, or peripheral consumer.
+It sequences breadth before depth; it does not limit later exploration.
+
+1. **Start from consumer code.** Open the actual functions that compute recognized
+   collateral value, borrowing power, payout, settlement, or share value. Write the
+   valuation equation directly from that code — never infer it only from oracle configs.
+2. **Include every factor and unit conversion.** A valuation is generally
+   `quantity_or_receipt_balance × conversion_factor_or_index × external_price_or_nav ×
+   haircut/LTV`. If collateral is a receipt/share token, its balance is not automatically
+   in underlying units.
+3. **Treat protocol-internal conversion factors as valuation sources.** Exchange rates,
+   indexes, NAVs, share prices, and protocol-minted receipt tokens are in scope just like
+   external oracle feeds. Check the protocol's own receipt/share collateral, not only
+   externally deployed vaults or LP tokens.
+4. **Fill one row per market/asset** in the valuation-surface worksheet in Step 1,
+   including live fork/deployment state, cap coverage, liquidity/manipulation cost, and
+   the probe you ran.
+5. **End with factors, not just contracts.** List every factor that can move, alone and
+   in combination. Continue into the full pattern passes and deep dives afterward.
+
+---
+
 ## Operating rules
 
 1. **Read-only on source.** Never modify protocol contracts. You may create Foundry test
@@ -96,52 +120,6 @@ isolation: a move that is unprofitable on its own may become profitable when com
 with another manipulable factor, a large attacker share of a receipt token, a
 cap-bypassing transfer, or a thin market.
 
-## Flash-loan lens and multi-block execution lens (both first-class)
-
-Do not assume the exploit must be a single-transaction flash loan. Some oracle and
-valuation manipulations are atomic; others require accumulating capital, buying or
-donating assets across transactions, building a position, or waiting for a
-keeper/off-chain push oracle to update. Evaluate both shapes and follow the real
-economic path.
-
-If the attack can be **atomic**, the standard shape is: flash borrow → distort the
-valuation input → call the vulnerable consumer → unwind → repay principal + premium in
-one transaction (or callback sequence). The flash loan is only capital; the bug is still
-the source→consumer chain. For an atomic candidate:
-
-- **Name the provider, callback, and amount** you would borrow (pool-style
-  `flashLoanSimple` / `executeOperation`, Vault-style `flashLoan` / `receiveFlashLoan`,
-  Uniswap V2-style `uniswapV2Call`, Uniswap V3-style `flash` /
-  `uniswapV3FlashCallback`, ERC-3156 `onFlashLoan`, etc.) and verify it can lend the needed
-  tokens at the fork block.
-- **Confirm same-transaction fit:** distortion, consumer call, extraction, reverse swap,
-  and repayment must all complete before the callback returns (or the tx ends).
-- **Subtract every cost:** flash premium (typically ~0.05–0.09% on pool-style lenders,
-  ~0 on Vault-style lenders, ~0.3% on V2-style flash swaps, pool fee tier on V3-style
-  flash loans; verify on-chain), both swap legs, slippage, any donation/position cost, and
-  gas. Include nested loans' fees.
-- If a multi-block TWAP, cooldown/lock/withdrawal delay, timelock/governance delay,
-  delayed keeper update, per-block/account cap, or source-pool reentrancy lock blocks a
-  one-transaction version, that is an **atomic blocker, not necessarily a dead finding**.
-  Check whether the path becomes viable across multiple transactions, with held capital,
-  staged donations, or an off-chain/push feed update.
-
-For a **multi-block or staged** candidate (including off-chain push oracles that will not
-update inside a static fork):
-
-- State the sequence and why the position/price can persist or be built over blocks.
-- Include capital acquisition, inventory/donation cost, holding risk, fees, slippage, and
-  gas; include recoverable collateral value and any intentional default/bad-debt payoff.
-- Do not discard a path merely because a local swap cannot move a push feed inside one
-  fork transaction. Model the oracle repricing or reason from its price formation and the
-  underlying market's depth (see P10 and Step 5).
-- Do not force a flash-loan story onto a stale-feed, misconfiguration, authority,
-  receipt-token donation, or capital-locked attack; report the real root cause and its
-  actual execution shape.
-
-Provider/callback table, pattern-by-pattern relevance, a minimal PoC skeleton, and
-flash-loan kill criteria: [`patterns/flash-loan-execution.md`](patterns/flash-loan-execution.md).
-
 ### Fast pattern selector
 
 Use this to jump to the right card, then verify the invariant — never tag by symbol name
@@ -152,7 +130,7 @@ alone. The full decision procedure is below; the cards are in `patterns/`.
 | `getReserves`, `getAmountsOut`, `balanceOf(pair)`, stableswap `get_dy`/`balances()` | **P01** (add P10 if shallow/few sources; P13 if sync/burn/snapshot) |
 | `slot0`, tick, `getTotalAmounts`, `currentTick`, V3 LP position value | **P02** |
 | `observe`, `consult`, cumulative price, short window, cardinality, spot fallback | **P03** |
-| `totalAssets`/`totalSupply`, `pricePerShare`, `convertToAssets`, virtual price, NAV, `exchangeRateStored`, receipt-token share rate | **P04** |
+| `totalAssets`/`totalSupply`, `pricePerShare`, `convertToAssets`, virtual price, NAV, `exchangeRateStored`, self-issued receipt collateral, receipt-token share rate | **P04** (add **P13** if caps guard only one path) |
 | Price view or oracle read reached during pool callback / remove-liquidity / ETH receive | **P05** |
 | `latestRoundData`, `updatedAt`, `publishTime`, stale/frozen feed, hardcoded floor, fallback | **P06** |
 | Feed address, asset mismatch, decimals/scale, missing exchange rate, direction, bounds | **P07** |
@@ -190,27 +168,53 @@ that you skip verification.
   **context, not a pointer** to where the vulnerability must be.
 - Note the chain, fork block, and any config/deployment scripts in the repo.
 
-Output: a short inventory table (contract → role; entrypoint → what value moves).
+Output: a short inventory table (contract → role; entrypoint → what value moves;
+asset/market → oracle/caps/live state).
 
-### Step 1 — Build the valuation dependency map
+### Step 1 — Build the valuation-surface worksheet (consumer-first; mandatory first pass)
 
-For **every** value-moving path, write out the complete valuation formula and trace
-each factor backwards:
+Start from the **consumer code**, not from oracle registries or adapters. For every
+value-moving path, open the function that computes recognized collateral value, borrow
+power, payout, settlement, or share value, and write its exact equation and unit
+conversions from code. Complete one row per market/asset (split rows when one asset has
+multiple consumers or valuation paths):
 
-| Consumer (fn) | Value moved | Valuation inputs | Source contract / call | Transform | Pattern |
-|---|---|---|---|---|---|
-| `borrow()` | USDC out | `collateralShares × exchangeRate × oraclePrice` | `receiptToken.exchangeRateStored()`, `Oracle.getPrice(token)` → feed/AMM | `shares*rate/1e18*price/1e18` | P04 + P01/P10 |
+| Market / asset | Consumer (fn) & value moved | Recognized-value equation (from code) | Receipt/share unit conversion | Conversion-factor formula & inputs | Conversion-factor mutation paths | External price/index source & formation | Live state (supply, balances, debts/reserves, rate, caps, LTV) | Cap coverage (what measured; all paths) | Liquidity / cost to move price | Max extractable | Combined factors/candidates | Probes run |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... | ... |
 
-Write one row per valuation input read. If a path uses no price/rate, skip it. If the
-source is a wrapper or receipt token, keep tracing until the lowest-level source (raw
-asset balance, pair reserves, feed, storage, signature, interest/rebase formula). **Do
-not stop at the oracle adapter's name or at an external feed's brand.** Include every
-input that multiplies or adds into the recognized value, and note which inputs can be
-changed by an attacker in one or multiple transactions.
+Rules for the worksheet:
+
+- **Write the equation the consumer actually uses.** Do not omit a term because it lives
+  inside a token contract rather than the oracle. If collateral is a receipt/share token,
+  include its balance→underlying conversion explicitly.
+- **Trace every factor to its lowest-level source:** raw token balance, total supply,
+  debt/reserves, NAV/index formula, pair reserves, feed answer, storage, signature, or
+  interest/rebase formula. **Do not stop at an oracle adapter's name or an external feed's
+  brand.**
+- **Treat protocol-internal conversion factors as valuation sources.** A protocol's own
+  minted receipt/share/index token can be collateral; check its conversion-rate formula
+  and whether raw balance donations, direct transfers, mint/burn, interest, rebases, or
+  wrapper conversions change it.
+- **Record live state early:** actual balances, total supply, share/exchange rate,
+  cash/borrows/reserves, caps, LTV, oracle source, venue liquidity, and anomalies.
+- **Record mutation paths and cap coverage for each factor:** what changes it, who can
+  trigger it, which caps/limits apply, and which paths change the same quantity without
+  hitting those checks.
+- **Do not start deep adapter/bytecode review until this first-pass worksheet covers all
+  markets/assets.** After that, continue deep exploration of every source, adapter,
+  consumer, and pattern.
+
+**Probe mutable factors before dismissing them.** For every factor whose value depends on
+on-chain balances, supply, positions, caps, or external market depth, run a minimal
+local-fork probe or explicit state simulation and record the observed delta. Examples:
+transfer/donate underlying to a receipt/vault contract; mint/burn shares; exercise cap
+paths; push a thin venue; accrue interest/change an index; update a push feed. Analytic
+reading alone is not enough to reject a mutable factor.
 
 ### Step 2 — Audit every valuation source (Pass A: configuration + freshness + authority)
 
-For each source, run the P06/P07/P08 questions *before* manipulation math:
+With the Step 1 worksheet in place, run the P06/P07/P08 questions for each source:
 
 - **P07 Misconfiguration:** feed asset matches? base/quote direction? decimals/scale?
   exchange-rate multiplication for LST/LRT/LP/receipt tokens? hardcoded/immutable price?
@@ -244,12 +248,12 @@ test with the card:
 - **P02 CL slot0** — `slot0`, tick, `getTotalAmounts`, liquidity gradient, missing bounds.
 - **P03 TWAP** — window length, observation cardinality/history, spot fallback, who can
   write observations, thin pool.
-- **P04 share/NAV/exchange-rate valuation** — LP/vault shares, **lending receipt tokens**
-  (Compound/Aave-style), staking/wrapped/receipt shares; share-price formula
-  inputs, direct donations and unsolicited transfers, staked `balanceOf`,
-  `get_virtual_price`, exchange-rate mismatch, mint-path-only caps, accounting asymmetry,
-  duplicate share names. Check whether inflated shares are used as collateral or only
-  redeemed.
+- **P04 share/NAV/exchange-rate valuation** — start with the self-issued
+  receipt/collateral share quick scan; cover LP/vault shares, **lending receipt tokens**
+  (Compound/Aave-style), staking/wrapped/receipt shares; share-price formula inputs,
+  direct donations and unsolicited transfers, staked `balanceOf`, `get_virtual_price`,
+  exchange-rate mismatch, mint-path-only caps, accounting asymmetry, duplicate share
+  names. Check whether inflated shares are used as collateral or only redeemed.
 - **P05 Read-only reentrancy** — view price during pool callback / ETH send / hook.
 - **P09 Off-chain/order-book/internal AMM** — midpoint, last trade, self-trade, vAMM,
   block-fill average, predictable update, off-chain module validation.
@@ -383,6 +387,24 @@ Before writing a finding, answer the kill questions:
 - Is the asset collateral-disabled / market paused / zero supply?
 - Is a stale feed actually checked and **reverted** (not clamped/fallen back)?
 - Is the misconfiguration actually reachable for an asset with value?
+- Did you check the protocol's own receipt/share/index token as collateral and its
+  conversion formula, not only external vaults or LP tokens?
+- Did you combine conversion-rate/index and price factors instead of evaluating one in
+  isolation?
+- Did you probe mutable on-chain factors, or only read the formula?
+
+Before rejecting any valuation-factor candidate, complete a numeric rejection record:
+
+- attacker share/position fraction achievable under caps;
+- achievable conversion-rate/index and price/NAV deltas;
+- combined recognized value with all manipulable factors multiplied;
+- retained or recoverable collateral/position value and borrowable liquidity;
+- total acquisition, swap, donation, holding, fee, and gas cost;
+- which factor combinations were evaluated and why the combined path still fails.
+
+“Shared with holders,” “low LTV,” “no external vault use,” “no direct collateral use,”
+and “unprofitable alone” are not valid rejection reasons until the protocol's own
+receipt/share collateral and every relevant combination have been checked numerically.
 
 Then report using the template:
 
@@ -401,6 +423,32 @@ Then report using the template:
 
 ---
 
+## Flash-loan lens and multi-block execution lens (both first-class)
+
+Do not assume the exploit must be a single-transaction flash loan. Evaluate both execution
+shapes and follow the real economic path; neither is lower priority.
+
+- **Atomic / flash-loan lens:** flash borrow → distort the valuation input → call the
+  vulnerable consumer → unwind and repay principal + premium in one transaction or
+  callback sequence. Name the provider, callback, and amount; confirm same-transaction
+  fit; subtract all premiums, swap legs, slippage, donation/position cost, and gas. If a
+  multi-block TWAP, cooldown/lock, timelock, delayed keeper, per-block cap, or reentrancy
+  lock blocks the atomic version, treat that as an atomic blocker, not a dead finding —
+  check the staged path.
+- **Staged / multi-block lens:** state the sequence, how the position/price is built and
+  persisted across blocks, capital/inventory/donation/holding cost, fees, slippage, gas,
+  recoverable collateral value, and any intentional default/bad-debt payoff. Do not
+  discard a path because a static fork cannot update an off-chain/push feed inside one
+  local swap; model its price formation and underlying depth (P10, Step 5).
+- Do not force a flash-loan story onto stale-feed, misconfiguration, authority,
+  receipt-token donation, or capital-locked paths; report the real root cause and actual
+  execution shape.
+
+Provider/callback table, pattern-by-pattern relevance, a minimal PoC skeleton, and
+flash-loan kill criteria: [`patterns/flash-loan-execution.md`](patterns/flash-loan-execution.md).
+
+---
+
 ## Priority checklist (do these in order if time is short)
 
 > Atomic flash-loan paths and staged/multi-block paths are both first-class. Do not
@@ -408,20 +456,24 @@ Then report using the template:
 > push-oracle update. P06/P07/P08 are usually free-money configuration/authority bugs,
 > not flash-loan bugs.
 
-1. **Every asset oracle config** (P07): feed identity/direction/decimals/rate/bounds.
-2. **Every feed freshness + fallback** (P06).
-3. **Every price writer / admin / signer** (P08).
-4. **Every AMM spot read in value-moving paths** (P01) — the most common oracle bug.
-5. **Every LP / vault / lending receipt-token share / NAV / exchange-rate formula**
-   (P04), including donations, direct transfers, and collateral valuation.
-6. **Source depth, price formation, and source count per collateral** (P10).
-7. **Rewards, fees, interest, recorded principal** (P11).
-8. **CL slot0 / tick / V3 position valuation** (P02).
-9. **TWAP window / cardinality / write path** (P03).
-10. **Order book / vAMM / off-chain module / update timing** (P09).
-11. **Read-only reentrancy via price views** (P05).
-12. **Perp / options / liquidation settlement & caps** (P12).
-13. **Accounting, cap/limit bypasses, and other edge cases** (P13).
+1. **Valuation-surface worksheet for every market/asset** (Step 1), including live state
+   and probes.
+2. **Every share / receipt / NAV / exchange-rate formula** (P04): self-issued receipt
+   collateral, donations, direct transfers, collateral valuation.
+3. **Cap/limit coverage and accounting edge cases** (P13): what each cap measures and
+   every path that changes the same quantity.
+4. **Source depth, price formation, and source count per collateral** (P10), compared
+   with caps and borrowable liquidity.
+5. **Every asset oracle config** (P07): feed identity/direction/decimals/rate/bounds.
+6. **Every feed freshness + fallback** (P06).
+7. **Every price writer / admin / signer** (P08).
+8. **Every AMM spot read in value-moving paths** (P01) — the most common oracle bug.
+9. **Rewards, fees, interest, recorded principal** (P11).
+10. **CL slot0 / tick / V3 position valuation** (P02).
+11. **TWAP window / cardinality / write path** (P03).
+12. **Order book / vAMM / off-chain module / update timing** (P09).
+13. **Read-only reentrancy via price views** (P05).
+14. **Perp / options / liquidation settlement & caps** (P12).
 
 ---
 
@@ -471,8 +523,18 @@ listings and oracle addresses — misconfiguration often lives outside Solidity.
   alone, or a low LTV that looks protective, may be overcome by holding most receipt
   shares, bypassing a mint-only cap, or combining with a thin-market price move. Evaluate
   the combined valuation product.
-- **Auditing oracle adapters before inventorying live market state.** Inspect deployed
-  market/asset state and anomalies early and alongside source review.
+- **Starting from oracle adapters instead of consumer valuation code.** Open the consumer's
+  valuation/borrow-power function first, write its equation, and complete the Step 1
+  worksheet for all markets/assets before deep-diving adapter/bytecode internals.
+- **Looking only at externally deployed vaults or LP tokens for share-price/donation
+  risk.** The protocol's own receipt/share/index token can be the collateral token; check
+  its conversion formula and raw-balance mutation paths.
+- **Reading a mutable formula without probing it.** For factors driven by on-chain
+  balances, supply, positions, caps, or market depth, run a minimal fork probe or state
+  simulation and record the delta before rejecting it.
+- **Rejecting with labels instead of numbers.** “Shared with holders,” “no direct
+  collateral use,” “low LTV,” and “unprofitable alone” are not rejection reasons until
+  the combined attacker-share/rate/price/cost calculation is filled in.
 - **Following audit-fix comments as if they point to the target.** Repository comments,
   audit-fix notes, and recent proposal diffs are context, not a map to the vulnerability.
 - **Forgetting config/diff.** Wrong feed address, decimals, or missing exchange rate are

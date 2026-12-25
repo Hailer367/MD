@@ -68,7 +68,7 @@ project root (this repository)
 │       ├── P01-amm-spot-price.md
 │       ├── P02-concentrated-liquidity-slot0.md
 │       ├── P03-twap-flaws.md
-│       ├── P04-lp-vault-share-valuation.md
+│       ├── P04-share-receipt-valuation.md
 │       ├── P05-readonly-reentrancy.md
 │       ├── P06-stale-frozen-oracle.md
 │       ├── P07-oracle-misconfiguration.md
@@ -203,7 +203,7 @@ re-verifies a clean isolated bundle.
 |---|---:|
 | P01 AMM Spot Reserve Price | 71 (43%) |
 | P07 Oracle Misconfiguration | 18 (11%) |
-| P04 LP / Vault Share / NAV Valuation | 14 (8%) |
+| P04 Share / Receipt / NAV / Conversion-Rate Valuation | 14 (8%) |
 | P11 Reward / Payout / Interest Consumer | 10 (6%) |
 | P13 Price-Consumer Accounting Edge Case | 10 (6%) |
 | P06 Stale / Frozen Oracle | 9 (5%) |

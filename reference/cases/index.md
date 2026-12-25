@@ -20,7 +20,7 @@ flash-swap execution — **77** explicit in the DeFiLlama description and
 | P01 | AMM Spot Reserve Price | 71 | 43% | [P01](../../blind/patterns/P01-amm-spot-price.md) |
 | P02 | Concentrated-Liquidity slot0 / Tick | 7 | 4% | [P02](../../blind/patterns/P02-concentrated-liquidity-slot0.md) |
 | P03 | TWAP Construction Flaws | 2 | 1% | [P03](../../blind/patterns/P03-twap-flaws.md) |
-| P04 | LP / Vault Share / NAV Valuation & Donation | 14 | 8% | [P04](../../blind/patterns/P04-lp-vault-share-valuation.md) |
+| P04 | Share / Receipt / NAV / Conversion-Rate Valuation & Donation | 14 | 8% | [P04](../../blind/patterns/P04-share-receipt-valuation.md) |
 | P05 | Read-Only Reentrancy in Price Paths | 2 | 1% | [P05](../../blind/patterns/P05-readonly-reentrancy.md) |
 | P06 | Stale / Frozen Oracle & Freshness | 9 | 5% | [P06](../../blind/patterns/P06-stale-frozen-oracle.md) |
 | P07 | Oracle Misconfiguration | 18 | 11% | [P07](../../blind/patterns/P07-oracle-misconfiguration.md) |
@@ -139,9 +139,9 @@ Pattern card: [`blind/patterns/P03-twap-flaws.md`](../../blind/patterns/P03-twap
 | O040 | 2022-09-06 | Nereus Finance | Avalanche | $371,000 | PoC | P01 | New collateral listed without TWAP protection; Trader Joe + Curve prices manipulated. | [PoC](../benchmark/dfhl_pocs/2022-09/NXUSD_exp.sol) |
 | O164 | 2026-12-08 | Astroport | Terra2 | $6,850 | — | — | Deposits/withdrawals injected artificial price observations into CL pool oracle; LP losses. | — |
 
-## P04 — LP / Vault Share / NAV Valuation & Donation
+## P04 — Share / Receipt / NAV / Conversion-Rate Valuation & Donation
 
-Pattern card: [`blind/patterns/P04-lp-vault-share-valuation.md`](../../blind/patterns/P04-lp-vault-share-valuation.md) · primary cases: **14** · total mentions incl. cross-tags: **33**
+Pattern card: [`blind/patterns/P04-share-receipt-valuation.md`](../../blind/patterns/P04-share-receipt-valuation.md) · primary cases: **14** · total mentions incl. cross-tags: **33**
 
 | ID | Date | Protocol | Chain | Loss | FL | Also | Mechanism | PoC |
 |---|---|---|---|---|---|---|---|---|

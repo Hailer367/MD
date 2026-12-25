@@ -1,16 +1,16 @@
-# P04 — LP / Vault / Lending Share / NAV Valuation & Donation
+# P04 — Share / Receipt / NAV / Conversion-Rate Valuation & Donation
 
-**Core invariant:** A vault share, LP token, lending receipt token, strategy position, or
-NAV must not be valued from a formula whose inputs an attacker can inflate in one
-transaction or across blocks (pool balances, donations, staked balances, exchange rates,
-virtual prices, interest/accounting).
+**Core invariant:** A share, LP token, lending receipt, staking/index receipt, strategy
+position, or NAV must not be valued from a formula whose inputs an attacker can inflate
+in one transaction or across blocks (pool balances, donations, staked balances, exchange
+rates, virtual prices, interest/accounting).
 
-**One-line test:** Does any `mint` / `deposit` / `withdraw` / `redeem` / `borrow` value an
-LP token, receipt token, or share using `totalAssets / totalSupply`,
-`balanceOf(pool/this)`, `get_virtual_price()`, a manipulable exchange rate, or a
+**One-line test:** Does any `mint` / `deposit` / `withdraw` / `redeem` / `borrow` /
+`liquidate` value a share or receipt using `totalAssets / totalSupply`,
+`balanceOf(pool/this)`, `get_virtual_price()`, a manipulable conversion rate/index, or a
 strategy's reported holdings — and is that share accepted as collateral?
 
-**Priority:** High — share-price/NAV/exchange-rate inflation is a common high-severity
+**Priority:** High — share-price/NAV/conversion-rate inflation is a common high-severity
 class, especially when it composes with spot reads, thin-market price moves, or
 composable lending markets.
 
@@ -19,6 +19,36 @@ virtual price, or raw donations. Also check staged donations and position buildu
 blocks; not all share-price manipulations are atomic. Check deposit/withdraw fees,
 locks/cooldowns, first-depositor offsets, whether caps cover direct transfers, and
 whether both deposit and redeem read the same manipulated state.
+
+---
+
+## Self-issued receipt/collateral share quick scan (start here)
+
+If the protocol mints or accepts a share, receipt, index, or wrapper token as collateral
+— or values any balance through a conversion factor — check these before deep-diving
+external vaults or oracle adapters. This applies to lending receipts, vault shares,
+staking/liquid-staking receipts, LP tokens, wrapped/rebasing receipts, and index tokens.
+
+1. **Write the conversion-rate formula from the protocol's own code.** What is the
+   numerator and denominator? Which raw balances, total supply, debt, reserves, NAV,
+   index, or exchange-rate inputs feed it?
+2. **Check raw-balance sensitivity.** Is any input derived from `token.balanceOf(this)`
+   (or similar) so a direct transfer / unsolicited donation changes the conversion rate
+   without minting new shares?
+3. **Check cap coverage.** Are supply/collateral caps enforced only on `mint`/`deposit`,
+   or on total underlying exposure including direct transfers, interest, rebases, wrapper
+   conversions, and secondary transfers?
+4. **Check collateral use.** Is the receipt/share token actually accepted as collateral,
+   and is its recognized value computed as `receipt_balance × conversion_rate × price`
+   (or `quantity × NAV × price`)? Do not stop at redeem/mint paths.
+5. **Check attacker share capture.** Can the attacker acquire most of the receipt/share
+   supply within caps (mint/deposit up to cap, buy on a secondary market, small/young
+   market) before changing the conversion rate?
+6. **Check combined amplification.** Can conversion-rate inflation multiply with an
+   external price/NAV/index move on the underlying? Evaluate the product, not one factor.
+
+Do not limit this scan to externally deployed ERC4626 vaults or LP tokens: the protocol's
+own minted receipt/share token is often the collateral token users hold.
 
 ---
 
@@ -76,8 +106,10 @@ balanceOf(address(strategy))
 
 Watch ERC4626 vaults, LP oracles, strategy wrappers, index vaults, liquid staking /
 rebasing wrappers, lending receipt tokens, and any `getPricePerFullShare` /
-`pricePerShare`. For receipt tokens, check whether caps are enforced only in
-`mint`/`deposit` while direct transfers/donations change the underlying balance.
+`pricePerShare`. Do not limit the search to externally deployed vaults or LP tokens:
+check the protocol's own minted receipt/share token too. For receipt tokens, check
+whether caps are enforced only in `mint`/`deposit` while direct transfers/donations
+change the underlying balance.
 
 ## Audit questions
 

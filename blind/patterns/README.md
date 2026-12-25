@@ -10,7 +10,7 @@ positives. The cards focus on mechanism reasoning, not protocol-name recall.
 | [P01](P01-amm-spot-price.md) | AMM Spot Reserve Price | The dominant bug: live DEX reserves as oracle |
 | [P02](P02-concentrated-liquidity-slot0.md) | Concentrated-Liquidity slot0 / Tick | `slot0` / V3 LP valuation is instant-manipulable |
 | [P03](P03-twap-flaws.md) | TWAP Construction Flaws | Short windows, missing cardinality, spot fallback |
-| [P04](P04-lp-vault-share-valuation.md) | LP / Vault / Lending Share / NAV Valuation & Donation | Share-price / NAV / exchange-rate inflation via donation or pool imbalance; receipt-token collateral |
+| [P04](P04-share-receipt-valuation.md) | Share / Receipt / NAV / Conversion-Rate Valuation & Donation | Share-price / NAV / exchange-rate inflation via donation or pool imbalance; self-issued receipt collateral |
 | [P05](P05-readonly-reentrancy.md) | Read-Only Reentrancy in Price Paths | Transient oracle state during pool callbacks |
 | [P06](P06-stale-frozen-oracle.md) | Stale / Frozen Oracle & Freshness | Frozen feeds, old rounds, hardcoded floors, bad fallbacks |
 | [P07](P07-oracle-misconfiguration.md) | Oracle Misconfiguration | Wrong feed, decimals, missing rate, immutable/stale config |
@@ -50,7 +50,8 @@ exploit/incident pages or fields.
 
 ## How to use these cards
 
-1. Start with `../AGENTS.md` — it tells you the audit order.
+1. Start with `../AGENTS.md` — complete the consumer-first valuation-surface worksheet
+   for all markets/assets before deep-diving any oracle adapter or peripheral contract.
 2. Read the **relevant** card(s) when you reach that stage; do not load all 13 at once into
    a context if you can avoid it.
 3. For each candidate finding, fill in the card's **feasibility checklist** before

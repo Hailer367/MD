@@ -28,7 +28,7 @@ even when P10 itself has no directly evidenced primary cases.
 | P01 | AMM Spot Reserve Price | 59 | 49 | 10 |
 | P02 | Concentrated-Liquidity slot0 / Tick | 3 | 3 | 0 |
 | P03 | TWAP Construction Flaws | 1 | 0 | 1 |
-| P04 | LP / Vault Share / NAV Valuation & Donation | 10 | 9 | 1 |
+| P04 | Share / Receipt / NAV / Conversion-Rate Valuation & Donation | 10 | 9 | 1 |
 | P05 | Read-Only Reentrancy in Price Paths | 2 | 1 | 1 |
 | P06 | Stale / Frozen Oracle & Freshness | 1 | 0 | 1 |
 | P07 | Oracle Misconfiguration | 7 | 3 | 4 |

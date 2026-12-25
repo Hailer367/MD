@@ -42,7 +42,7 @@ Full list: see [`cases/index.md`](index.md) under **P01**.
 | O164 | Astroport | Deposits/withdrawals introduced artificial price observations into CL pool oracle |
 | O129 | LML Staking | Bought/burned supply to distort TWAP used for reward claims |
 
-## P04 — LP / Vault Share / NAV Valuation & Donation
+## P04 — Share / Receipt / NAV / Conversion-Rate Valuation & Donation
 
 | ID | Protocol | Mechanism |
 |---|---|---|
